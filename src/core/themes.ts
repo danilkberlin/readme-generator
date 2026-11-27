@@ -83,6 +83,7 @@ export function defaultStyle(): StyleSettings {
       radius: 10,
       textMode: 'markdown',
       headingEffect: 'gradient',
+      seasonal: false,
     },
     'github',
   );

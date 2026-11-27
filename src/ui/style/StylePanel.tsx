@@ -171,6 +171,10 @@ export function StylePanel() {
         </div>
         <p className="faint small">{CARD_MODES.find((m) => m.value === style.cardMode)?.help}</p>
         <label className="switch">
+          <span>Seasonal effects (snow, pumpkins, anniversary confetti)</span>
+          <input type="checkbox" checked={style.seasonal} onChange={(e) => updateStyle({ seasonal: e.target.checked })} />
+        </label>
+        <label className="switch">
           <span>Animated SVGs</span>
           <input type="checkbox" checked={style.animations} onChange={(e) => updateStyle({ animations: e.target.checked })} />
         </label>

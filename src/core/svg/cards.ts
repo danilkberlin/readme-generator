@@ -288,16 +288,20 @@ export function heatmapSvg(title: string, data: Contributions, style: CardStyle)
 /* Quote                                                                      */
 /* ------------------------------------------------------------------------- */
 
-export function quoteSvg(text: string, author: string, style: CardStyle): string {
+export function quoteSvg(text: string, author: string, style: CardStyle, caption?: string): string {
   const { palette } = style;
   const width = 495;
   const lines = wrap(text, 48, 6);
-  const height = 50 + lines.length * 24 + (author ? 40 : 14);
-  const body = `<text x="22" y="62" style="font: 700 64px Georgia,serif" fill="${palette.accent}" opacity="0.35">“</text>
+  const offset = caption ? 22 : 0;
+  const height = 50 + offset + lines.length * 24 + (author ? 40 : 14);
+  const body = `${caption ? `<text x="${width - 24}" y="26" text-anchor="end" style="font:700 10.5px ${FONT};letter-spacing:.12em" fill="${palette.accent}">${escapeXml(caption.toUpperCase())}</text>` : ''}
+  <g transform="translate(0 ${offset})">
+  <text x="22" y="62" style="font: 700 64px Georgia,serif" fill="${palette.accent}" opacity="0.35">“</text>
   <g class="${fadeClass(style).trim()}">
   ${lines.map((line, i) => `<text x="60" y="${48 + i * 24}" class="text" style="font-size:16px;font-style:italic">${escapeXml(line)}</text>`).join('\n  ')}
   </g>
-  ${author ? `<text x="${width - 28}" y="${48 + lines.length * 24 + 14}" text-anchor="end" class="text bold${fadeClass(style)}" fill="${palette.primary}" style="fill:${palette.primary}"${delay(style, 300)}>— ${escapeXml(author)}</text>` : ''}`;
+  ${author ? `<text x="${width - 28}" y="${48 + lines.length * 24 + 14}" text-anchor="end" class="text bold${fadeClass(style)}" fill="${palette.primary}" style="fill:${palette.primary}"${delay(style, 300)}>— ${escapeXml(author)}</text>` : ''}
+  </g>`;
   return frame({ width, height, style, body, label: `Quote by ${author || 'unknown'}` });
 }
 

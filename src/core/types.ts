@@ -24,7 +24,8 @@ export type BlockType =
   | 'trophies'
   | 'level'
   | 'activity'
-  | 'skills';
+  | 'skills'
+  | 'footer';
 
 export type Align = 'left' | 'center' | 'right';
 export type Size = 'sm' | 'md' | 'lg';
@@ -73,6 +74,8 @@ export interface StyleSettings {
   radius: number;
   textMode: TextMode;
   headingEffect: HeadingEffect;
+  /** Snow in December, pumpkins in October, confetti on your GitHub anniversary… */
+  seasonal: boolean;
 }
 
 export interface ReadmeDoc {

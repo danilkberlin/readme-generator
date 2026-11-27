@@ -40,6 +40,7 @@ function normalizeStyle(input: unknown): StyleSettings {
     radius: typeof src.radius === 'number' ? Math.max(0, Math.min(30, src.radius)) : base.radius,
     textMode: oneOf(src.textMode, ['markdown', 'images'], base.textMode),
     headingEffect: oneOf(src.headingEffect, ['gradient', 'glitch', 'neon', 'typewriter', 'wave'], base.headingEffect),
+    seasonal: typeof src.seasonal === 'boolean' ? src.seasonal : base.seasonal,
   };
 }
 

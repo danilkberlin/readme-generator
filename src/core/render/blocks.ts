@@ -23,6 +23,8 @@ import { activitySvg } from '../svg/activity';
 import { carouselSvg } from '../svg/carousel';
 import { donutSvg, orbitSvg } from '../svg/languages';
 import { radarSvg } from '../svg/radar';
+import { currentSeason, footerSvg, heroSvg, type HeroShape, seasonalOverlay } from '../svg/hero';
+import { quoteOfTheDay } from '../quotes';
 import { parseScript, postRowSvg, terminalSvg, type TermLine } from '../svg/terminal';
 import { fillPlaceholders, stripMarkdown } from './placeholders';
 import { getTech, SOCIALS, socialUrl } from './catalog';
@@ -45,6 +47,8 @@ import { renderTemplate } from './template';
 type Renderer = (block: Block, ctx: RenderContext) => string;
 
 /** Section title: Markdown heading, or an animated heading image in image-only mode. */
+const HERO_SHAPES: HeroShape[] = ['aurora', 'particles', 'glitch', 'typewriter', 'matrix'];
+
 const imageMode = (ctx: RenderContext) => ctx.style.textMode === 'images';
 
 /** Editor hint for unconfigured blocks; hidden in image-only mode (no static text). */
@@ -92,11 +96,27 @@ const header: Renderer = (block, ctx) => {
     return joinBlocks(avatar, heading(`${greeting} ${name}`.trim(), level), subtitle && `**${subtitle}**`);
   }
 
+  const lines = str(p.typingLines)
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const season = ctx.style.seasonal ? currentSeason(ctx.now, ctx.live.profile?.createdAt) : null;
+  const heroShape = (variant === 'typing' && imageMode(ctx) ? 'typewriter' : str(p.bannerShape)) as HeroShape;
+  if ((variant === 'banner' || (variant === 'typing' && imageMode(ctx))) && HERO_SHAPES.includes(heroShape)) {
+    const hero = svgAsset(ctx, {
+      name: assetName(block, `hero-${heroShape}`),
+      alt: `${greeting} ${name}`.trim(),
+      width: '100%',
+      render: (style) =>
+        heroSvg(
+          { shape: heroShape, greeting, name, subtitle, typingLines: lines, align: block.align, seed: `${ctx.username}:${block.id}`, overlay: seasonalOverlay(season, 1200, 280, block.id) },
+          style,
+        ),
+    });
+    return joinBlocks(hero, avatar);
+  }
+
   if (variant === 'typing') {
-    const lines = str(p.typingLines)
-      .split('\n')
-      .map((l) => l.trim())
-      .filter(Boolean);
     const typing = themedImage(ctx, {
       alt: 'Typing SVG',
       src: (palette) => svc.typingSvgUrl(lines.length ? lines : [subtitle || 'Hello world'], palette, block.align === 'center'),
@@ -109,7 +129,11 @@ const header: Renderer = (block, ctx) => {
     name: assetName(block, 'banner'),
     alt: `${greeting} ${name}`.trim(),
     width: '100%',
-    svg: (style) => bannerSvg({ greeting, name, subtitle, shape, align: block.align }, style),
+    svg: (style) => {
+      const svg = bannerSvg({ greeting, name, subtitle, shape, align: block.align }, style);
+      const overlay = seasonalOverlay(season, 1200, shape === 'minimal' ? 200 : 260, block.id);
+      return overlay ? svg.replace(/<\/svg>\s*$/, `${overlay}</svg>`) : svg;
+    },
     service: (palette) => svc.capsuleUrl({ greeting, name, subtitle, shape, animations: ctx.style.animations }, palette),
   });
   return joinBlocks(banner, avatar);
@@ -422,16 +446,17 @@ const contributionGraph: Renderer = (block, ctx) => {
 const quote: Renderer = (block, ctx) => {
   const p = block.props;
   const variant = str(p.variant, 'card');
-  const text = str(p.text).trim();
-  const author = str(p.author).trim();
+  const daily = variant === 'daily' ? quoteOfTheDay(ctx.now) : undefined;
+  const text = daily?.text ?? str(p.text).trim();
+  const author = daily?.author ?? str(p.author).trim();
   if (variant === 'random') {
     return themedImage(ctx, { alt: 'Random dev quote', width: sizeWidth(block.size, 600), src: (_, v) => svc.randomQuoteUrl(v === 'dark') });
   }
-  if (!imageMode(ctx) && (variant === 'blockquote' || ctx.style.cardMode === 'service')) {
+  if (!imageMode(ctx) && !daily && (variant === 'blockquote' || ctx.style.cardMode === 'service')) {
     const body = text.split('\n').map((line) => `> ${line}`).join('\n');
     return `${body}${author ? `\n>\n> — **${author}**` : ''}`;
   }
-  return svgAsset(ctx, { name: assetName(block, 'quote'), alt: `“${text}” — ${author}`, width: sizeWidth(block.size, 495), render: (style) => quoteSvg(text, author, style) });
+  return svgAsset(ctx, { name: assetName(block, 'quote'), alt: `“${text}” — ${author}`, width: sizeWidth(block.size, 495), render: (style) => quoteSvg(text, author, style, daily ? `Quote of the day · ${ctx.now.toISOString().slice(0, 10)}` : undefined) });
 };
 
 const visitorCounter: Renderer = (block, ctx) => {
@@ -593,6 +618,20 @@ const skills: Renderer = (block, ctx) => {
   );
 };
 
+const footer: Renderer = (block, ctx) => {
+  const p = block.props;
+  const updated = bool(p.showUpdated, true)
+    ? `Updated ${ctx.now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })} · refreshed nightly by GitHub Actions`
+    : undefined;
+  const season = ctx.style.seasonal ? currentSeason(ctx.now, ctx.live.profile?.createdAt) : null;
+  return svgAsset(ctx, {
+    name: assetName(block, 'footer'),
+    alt: str(p.text, 'Thanks for visiting'),
+    width: '100%',
+    render: (style) => footerSvg({ text: str(p.text, 'Thanks for visiting ✨'), updated, overlay: seasonalOverlay(season, 1200, 210, `${block.id}f`) }, style),
+  });
+};
+
 export const RENDERERS: Record<BlockType, Renderer> = {
   header,
   about,
@@ -618,4 +657,5 @@ export const RENDERERS: Record<BlockType, Renderer> = {
   level: levelBlock,
   activity,
   skills,
+  footer,
 };
