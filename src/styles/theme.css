@@ -43,9 +43,9 @@
   --shadow-ink: #2a1a10;
   --text: #2a1a10;
   --text-muted: #6b5242;
-  --text-faint: #9a806b;
+  --text-faint: #8b7260;
   --accent: var(--orange);
-  --accent-strong: #b8430f;
+  --accent-strong: #a63b0b;
   --accent-soft: color-mix(in srgb, var(--orange) 15%, transparent);
   --tip-bg: #2a1a10;
   --tip-fg: #fcf5e7;
