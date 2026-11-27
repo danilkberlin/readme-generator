@@ -115,25 +115,21 @@ async function fetchPublic(username: string, ctx: FetchContext): Promise<GitHubD
   const languages = toPercent([...byLang].map(([name, size]) => ({ name, size, color: languageColor(name) })));
 
   // Search API counts (separate 10 req/min limit); failures only produce warnings.
-  const count = async (q: string, kind: 'issues' | 'commits') => {
+  // Commit search is skipped on purpose: it double-counts commits copied into forks.
+  const count = async (q: string) => {
     try {
-      const res = await request<{ total_count: number }>(`${GITHUB_API}/search/${kind}?q=${encodeURIComponent(q)}&per_page=1`, ctx, {
+      const res = await request<{ total_count: number }>(`${GITHUB_API}/search/issues?q=${encodeURIComponent(q)}&per_page=1`, ctx, {
         headers: headers(),
-        cacheKey: `gh:search:${kind}:${q}`,
+        cacheKey: `gh:search:${q}`,
       });
       return res.data.total_count;
     } catch (error) {
-      warnings.push(`Search (${kind}): ${errorMessage(error)}`);
+      warnings.push(`Search: ${errorMessage(error)}`);
       return undefined;
     }
   };
-  const year = new Date().getUTCFullYear();
-  const [prs, issues, commits] = await Promise.all([
-    count(`author:${username} type:pr`, 'issues'),
-    count(`author:${username} type:issue`, 'issues'),
-    count(`author:${username} author-date:>=${year}-01-01`, 'commits'),
-  ]);
-  warnings.push('Contribution calendar needs a GitHub token (GraphQL API).');
+  const [prs, issues] = await Promise.all([count(`author:${username} type:pr`), count(`author:${username} type:issue`)]);
+  warnings.push('Commits and the contribution calendar need a GitHub token (GraphQL API).');
 
   return {
     source: 'public',
@@ -147,7 +143,6 @@ async function fetchPublic(username: string, ctx: FetchContext): Promise<GitHubD
       followers: user.data.followers,
       prs,
       issues,
-      commits,
     },
     rateLimit,
     warnings,
