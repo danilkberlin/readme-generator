@@ -72,11 +72,27 @@ to your `<username>/<username>` repository — with a GitHub Action that keeps i
 - Generate a GitHub Action that rebuilds the README on a schedule (nightly, hourly, weekly or custom cron)
 - Save/load the setup as `.readme/config.json` — from a file or directly from your profile repo
 
+## Documentation
+
+Step-by-step guides live in [`docs/`](./docs/README.md) and inside the app at `#/docs`, where a live reference of
+every block, template and theme is generated from the code:
+
+1. [Getting started](./docs/01-getting-started.md)
+2. [Editor tour](./docs/02-editor-tour.md)
+3. [Working with blocks](./docs/03-blocks.md)
+4. [Live data and tokens](./docs/04-live-data.md)
+5. [Styles, themes and palettes](./docs/05-styling.md)
+6. [Publishing and nightly updates](./docs/06-publishing.md)
+7. [CLI and config file](./docs/07-cli-and-config.md)
+8. [Self-hosting and forking](./docs/08-self-hosting.md)
+9. [Troubleshooting and FAQ](./docs/09-troubleshooting.md)
+
 ## Start page
 
 Open the app at `#/` for the start page: what the project does and why it is different, a live gallery of every template
 (rendered by the real engine — click one to preview it full size or load it into the editor), a five-step guide, keyboard
-shortcuts and an FAQ. The editor lives at `#/editor`; the logo in its top bar leads back home.
+shortcuts and an FAQ. The editor lives at `#/editor` and the documentation at `#/docs`; the logo in the editor's top bar
+leads back home.
 
 ## Look and feel
 
