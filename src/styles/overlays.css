@@ -215,7 +215,7 @@
 }
 
 .palette-item.active .palette-icon {
-  color: #fff;
+  color: var(--on-grad, #fff);
   background: var(--grad);
 }
 
@@ -315,7 +315,7 @@
   height: 36px;
   flex-shrink: 0;
   border-radius: 11px;
-  color: #fff;
+  color: var(--on-grad, #fff);
   background: var(--grad);
   box-shadow: 0 6px 16px -8px var(--glow-1);
   transition: transform 0.3s var(--ease-spring);
@@ -344,7 +344,7 @@
   text-transform: uppercase;
   padding: 1px 6px;
   border-radius: 999px;
-  color: #fff;
+  color: var(--on-grad, #fff);
   background: var(--grad);
 }
 
@@ -417,7 +417,7 @@
   width: 36px;
   height: 36px;
   border-radius: 12px;
-  color: #fff;
+  color: var(--on-grad, #fff);
   background: var(--grad);
   box-shadow: 0 8px 20px -10px var(--glow-1);
 }

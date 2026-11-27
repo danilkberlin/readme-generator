@@ -11,6 +11,7 @@
 :root {
   --glow-1: #8b6cff;
   --glow-2: #f778ba;
+  --on-grad: #ffffff;
   --bg: #05060b;
   --bg-elev: rgba(14, 17, 28, 0.66);
   --bg-elev-2: rgba(255, 255, 255, 0.035);
@@ -251,11 +252,10 @@ body {
 .btn.primary {
   background: var(--grad);
   border-color: transparent;
-  color: #fff;
+  color: var(--on-grad, #fff);
   box-shadow:
     0 6px 24px -6px color-mix(in srgb, var(--glow-1) 70%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
 }
 
 .btn.primary:hover:not(:disabled) {

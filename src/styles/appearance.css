@@ -70,7 +70,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  color: #fff;
+  color: var(--on-grad, #fff);
   background: var(--grad);
   box-shadow: 0 2px 8px color-mix(in srgb, var(--glow-1) 70%, transparent);
   animation: chip-pop 0.4s var(--ease-spring);

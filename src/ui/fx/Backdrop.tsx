@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { contrastRatio, mix } from '../../core/color';
 import { useDoc } from '../../state/store';
 
 /**
@@ -18,6 +19,9 @@ export function Backdrop({ brand = false }: { brand?: boolean }) {
     const root = document.documentElement.style;
     root.setProperty('--glow-1', p.primary);
     root.setProperty('--glow-2', p.accent);
+    // Text on palette gradients (buttons, logo, icon tiles) must stay readable for any palette.
+    const mid = mix(p.primary, p.accent, 0.5);
+    root.setProperty('--on-grad', contrastRatio('#ffffff', mid) >= contrastRatio('#0b0d14', mid) ? '#ffffff' : '#0b0d14');
   }, [doc.style.palettes, brand]);
 
   useEffect(() => {
