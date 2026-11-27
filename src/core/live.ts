@@ -4,7 +4,7 @@ import { fetchAvatarDataUri } from './api/avatar';
 import { fetchEvents } from './api/events';
 import { fetchGitHub } from './api/github';
 import { fetchIcons } from './api/icons';
-import { getTech } from './render/catalog';
+import { getTech, SOCIALS } from './render/catalog';
 import { errorMessage, type FetchContext } from './api/http';
 import { fetchCustomJson, fetchLastFm, fetchWakaTime } from './api/integrations';
 import { sampleLiveData } from './sample';
@@ -28,6 +28,7 @@ export function liveDataKey(doc: ReadmeDoc, tokens: Tokens): string {
     if (b.type === 'customApi') parts.push(b.id, p.url, p.mode);
     if (b.type === 'githubStats') parts.push(p.includePrivate === true);
     if (b.type === 'techStack') parts.push(p.display, p.items);
+    if (b.type === 'socials') parts.push(p.display, p.links);
     if (b.type === 'activity') parts.push(b.id);
     if (b.type === 'header') parts.push(p.bannerShape);
   }
@@ -39,7 +40,14 @@ export function iconSlugs(doc: ReadmeDoc): string[] {
   return visible(doc, 'techStack')
     .filter((b) => b.props.display === 'marquee' || b.props.display === 'grid')
     .flatMap((b) => (Array.isArray(b.props.items) ? (b.props.items as string[]) : []))
-    .map((id) => getTech(id).logo);
+    .map((id) => getTech(id).logo)
+    .concat(
+      visible(doc, 'socials')
+        .filter((b) => b.props.display === 'pills')
+        .flatMap((b) => (Array.isArray(b.props.links) ? (b.props.links as { network?: string }[]) : []))
+        .map((l) => SOCIALS[l.network ?? '']?.logo)
+        .filter((logo): logo is string => !!logo && logo !== 'googlechrome' && logo !== 'gmail'),
+    );
 }
 
 export async function fetchLiveData(doc: ReadmeDoc, tokens: Tokens, ctx: FetchContext): Promise<LiveData> {

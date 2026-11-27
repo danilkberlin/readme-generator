@@ -20,3 +20,13 @@ describe('deck hero', () => {
     expect(moonIcon(10, 10, 5, new Date('2026-11-27T00:00:00Z'), '#fff', '#000')).toMatch(/A5 5 0 0 0 10 15 A[\d.]+ 5 0 0 0 10 5Z/);
   });
 });
+
+describe('deck pills and board', () => {
+  it('renders valid pills and a stats board', async () => {
+    const { pillSvg, statsBoardSvg } = await import('./deckStats');
+    expect(valid(pillSvg({ label: 'Web <site>', handle: 'a&b.dev', glyph: 'globe', index: 0 }, style))).toBe(true);
+    const board = statsBoardSvg([{ icon: 'star', label: 'Stars', value: 1207 }, { icon: 'flame', label: 'Streak', unit: 'd', dots: [true, false] }], new Date('2026-11-27T00:00:00Z'), style);
+    expect(valid(board)).toBe(true);
+    expect(board).toContain('DAY 331/365');
+  });
+});

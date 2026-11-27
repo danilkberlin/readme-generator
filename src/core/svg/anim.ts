@@ -76,11 +76,13 @@ export function odometer(o: {
   const x0 = o.anchor === 'middle' ? o.x - width / 2 : o.anchor === 'end' ? o.x - width : o.x;
   const offsets = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0));
   const css: string[] = [];
+  // Font on each <text>: a card-level `text{font-family}` rule would override an inherited group style.
+  const tstyle = `font:${o.weight ?? 700} ${fs}px ${o.font ?? FONT}`;
   const cols = chars
     .map((ch, i) => {
       const cx = x0 + offsets[i] + widths[i] / 2;
       if (!/\d/.test(ch)) {
-        return `<text x="${cx.toFixed(1)}" y="${o.y}" text-anchor="middle">${escapeXml(ch)}</text>`;
+        return `<text x="${cx.toFixed(1)}" y="${o.y}" text-anchor="middle" style="${tstyle}">${escapeXml(ch)}</text>`;
       }
       const d = Number(ch);
       const target = 10 + d;
@@ -89,7 +91,7 @@ export function odometer(o: {
       css.push(
         `@keyframes ${name}{from{transform:translateY(0)}to{transform:translateY(-${target * lh}px)}} .${name}{animation:${name} 1.8s cubic-bezier(.2,.8,.2,1) ${delay}ms both}`,
       );
-      const strip = Array.from({ length: 20 }, (_, k) => `<text x="${cx.toFixed(1)}" y="${o.y + k * lh}" text-anchor="middle">${k % 10}</text>`).join('');
+      const strip = Array.from({ length: 20 }, (_, k) => `<text x="${cx.toFixed(1)}" y="${o.y + k * lh}" text-anchor="middle" style="${tstyle}">${k % 10}</text>`).join('');
       return `<g class="${name}">${strip}</g>`;
     })
     .join('');

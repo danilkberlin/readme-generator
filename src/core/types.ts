@@ -25,7 +25,8 @@ export type BlockType =
   | 'level'
   | 'activity'
   | 'skills'
-  | 'footer';
+  | 'footer'
+  | 'statsBoard';
 
 export type Align = 'left' | 'center' | 'right';
 export type Size = 'sm' | 'md' | 'lg';

@@ -324,6 +324,18 @@ export const BLOCKS: BlockMeta[] = [
     fields: [titleField],
   },
   {
+    type: 'statsBoard',
+    label: 'Stats board',
+    icon: 'barChart',
+    description: 'Rolling counters and a year-progress ring',
+    category: 'GitHub',
+    card: true,
+    sizable: true,
+    size: 'lg',
+    defaults: () => ({ title: '' }),
+    fields: [titleField],
+  },
+  {
     type: 'trophies',
     label: 'Trophies',
     icon: 'trophy',
@@ -376,7 +388,7 @@ export const BLOCKS: BlockMeta[] = [
     }),
     fields: [
       titleField,
-      { kind: 'select', key: 'display', label: 'Display', options: opt(['badges', 'Badges'], ['icons', 'Icons'], ['links', 'Text links']) },
+      { kind: 'select', key: 'display', label: 'Display', options: opt(['pills', 'Deck pills (logo + handle)'], ['badges', 'Badges'], ['icons', 'Icons'], ['links', 'Text links']) },
       {
         kind: 'list',
         key: 'links',

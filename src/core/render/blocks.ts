@@ -27,6 +27,7 @@ import { radarSvg } from '../svg/radar';
 import { currentSeason, footerSvg, heroSvg, type HeroShape, seasonalOverlay } from '../svg/hero';
 import { quoteOfTheDay } from '../quotes';
 import { deckHeroSvg } from '../svg/deckHero';
+import { pillSvg, statsBoardSvg, type BoardTile } from '../svg/deckStats';
 import { parseScript, postRowSvg, terminalSvg, type TermLine } from '../svg/terminal';
 import { fillPlaceholders, stripMarkdown } from './placeholders';
 import { getTech, SOCIALS, socialUrl } from './catalog';
@@ -389,16 +390,28 @@ const socials: Renderer = (block, ctx) => {
     .map((l) => ({ ...l, value: l.value || (l.network === 'github' ? ctx.username : '') }))
     .filter((l) => l.value);
   if (!links.length) return emptyState(block, ctx, 'Add your profiles in the block settings.');
-  const items = links.map((l) => {
+  const items = links.map((l, i) => {
     const net = SOCIALS[l.network] ?? SOCIALS.website;
     const url = socialUrl(l.network, l.value);
     if (display === 'links') return `[${net.label}](${url})`;
+    if (display === 'pills') {
+      const handleText = url.replace(/^mailto:/, '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+      const shortHandle = l.network === 'github' || l.network === 'x' ? `@${l.value.replace(/^@/, '').split('/').pop()}` : l.network === 'linkedin' ? `in/${l.value.replace(/^.*\/in\//, '').replace(/\/$/, '')}` : handleText;
+      return svgAsset(ctx, {
+        name: assetName(block, `pill-${i}`),
+        alt: `${net.label} ${shortHandle}`,
+        href: url,
+        width: 216,
+        render: (style) =>
+          pillSvg({ label: net.label, handle: shortHandle, iconPath: ctx.live.icons[net.logo], glyph: l.network === 'email' ? 'mail' : l.network === 'website' ? 'globe' : l.network === 'linkedin' ? 'linkedin' : 'link', index: i }, style),
+      });
+    }
     if (display === 'icons' && net.icon) {
       return themedImage(ctx, { alt: net.label, href: url, width: 40, src: (_, v) => svc.skillIconsUrl([net.icon!], v === 'dark', 1) });
     }
     return link(url, img({ src: svc.shieldsBadge(net.label, net.color, ctx.style.badgeStyle, net.logo), alt: net.label }));
   });
-  return joinBlocks(sectionTitle(block, ctx), items.join(display === 'links' ? ' · ' : '\n'));
+  return joinBlocks(sectionTitle(block, ctx), items.join(display === 'links' ? ' · ' : display === 'pills' ? ' ' : '\n'));
 };
 
 const latestPosts: Renderer = (block, ctx) => {
@@ -652,6 +665,31 @@ const footer: Renderer = (block, ctx) => {
   });
 };
 
+const statsBoard: Renderer = (block, ctx) => {
+  const c = ctx.live.contributions;
+  const s = ctx.live.stats;
+  const year = String(ctx.now.getUTCFullYear());
+  const days = c ? c.weeks.flat() : [];
+  const st = c?.weeks.length ? streaks(c, ctx.now) : undefined;
+  const tiles: BoardTile[] = [
+    {
+      icon: 'zap',
+      label: `Contributions ${year}`,
+      value: c?.weeks.length ? days.filter((d) => d.date.startsWith(year)).reduce((sum, d) => sum + d.count, 0) : s?.commits,
+      bars: c?.weeks.slice(-10).map((w) => w.reduce((sum, d) => sum + d.count, 0)),
+    },
+    { icon: 'star', label: 'Stars earned', value: s?.stars },
+    { icon: 'flame', label: 'Current streak', value: st?.current, unit: 'd', dots: days.slice(-7).map((d) => d.count > 0) },
+    { icon: 'trophy', label: 'Longest streak', value: st?.longest, unit: 'd' },
+    { icon: 'users', label: 'Followers', value: ctx.live.profile?.followers ?? s?.followers },
+    { icon: 'merge', label: 'Pull requests', value: s?.prs },
+  ];
+  return joinBlocks(
+    sectionTitle(block, ctx),
+    svgAsset(ctx, { name: assetName(block, 'board'), alt: 'GitHub stats board', width: block.size === 'lg' ? '100%' : sizeWidth(block.size, 900), render: (style) => statsBoardSvg(tiles, ctx.now, style) }),
+  );
+};
+
 export const RENDERERS: Record<BlockType, Renderer> = {
   header,
   about,
@@ -678,4 +716,5 @@ export const RENDERERS: Record<BlockType, Renderer> = {
   activity,
   skills,
   footer,
+  statsBoard,
 };
