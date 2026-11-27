@@ -1167,3 +1167,25 @@ input[type='range'] {
   accent-color: var(--accent);
   width: 100%;
 }
+
+/* ---------------------------------------------------------------- data panel */
+
+.live-card {
+  border: 1px solid var(--border);
+  background: var(--bg-elev-2);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.profile {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0 4px;
+}
+
+.profile img {
+  border-radius: 50%;
+  border: 1px solid var(--border);
+}

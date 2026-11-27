@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLive } from '../state/live';
 import { enterRaw, exitRaw } from '../state/raw';
 import { useDoc, useEditor } from '../state/store';
 
@@ -47,6 +48,24 @@ export function TopBar() {
         </button>
       </div>
       <span className="grow" />
+      <LivePill />
     </header>
+  );
+}
+
+function LivePill() {
+  const status = useLive((s) => s.status);
+  const source = useLive((s) => s.data.source);
+  const errors = useLive((s) => s.data.errors.length);
+  const setLeftTab = useEditor((s) => s.setLeftTab);
+  const label =
+    status === 'loading' ? 'Loading live data…' : source === 'token' ? 'Live data · token' : source === 'public' ? 'Live data · public' : 'Sample data';
+  const dot = status === 'loading' ? 'busy' : status === 'error' ? 'err' : source === 'sample' ? '' : errors ? 'warn' : 'ok';
+  return (
+    <button type="button" className="pill" onClick={() => setLeftTab('data')} title="Connect APIs and tokens">
+      <span className={`dot ${dot}`} />
+      {label}
+      {source !== 'token' && <span className="faint">· add token</span>}
+    </button>
   );
 }
