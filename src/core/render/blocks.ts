@@ -1,0 +1,400 @@
+/** Markdown renderers for every block type. */
+import { mix } from '../color';
+import { samplePosts, sampleNowPlaying, sampleWakaTime } from '../sample';
+import {
+  bannerSvg,
+  dividerSvg,
+  heatmapSvg,
+  languagesSvg,
+  nowPlayingSvg,
+  quoteSvg,
+  repoSvg,
+  statsSvg,
+  wakatimeSvg,
+  type StatsOptions,
+} from '../svg/cards';
+import type { Block, BlockType, GitHubStats, LanguageStat, RepoInfo } from '../types';
+import { getTech, SOCIALS, socialUrl } from './catalog';
+import {
+  assetName,
+  bool,
+  card,
+  list,
+  num,
+  type RenderContext,
+  sizeWidth,
+  str,
+  svgAsset,
+  themedImage,
+} from './context';
+import { escapeHtml, escapeMdLabel, heading, img, joinBlocks, link } from './html';
+import * as svc from './services';
+import { renderTemplate } from './template';
+
+type Renderer = (block: Block, ctx: RenderContext) => string;
+
+const sectionTitle = (block: Block) => heading(str(block.props.title));
+
+/* ------------------------------------------------------------------------- */
+
+const header: Renderer = (block, ctx) => {
+  const p = block.props;
+  const name = str(p.name) || ctx.displayName;
+  const greeting = str(p.greeting);
+  const subtitle = str(p.subtitle);
+  const variant = str(p.variant, 'banner');
+  const avatar =
+    bool(p.showAvatar) && ctx.live.profile?.avatarUrl
+      ? img({ src: ctx.live.profile.avatarUrl, alt: name, width: block.size === 'sm' ? 80 : block.size === 'lg' ? 140 : 110 })
+      : '';
+
+  if (variant === 'text') {
+    const level = block.size === 'sm' ? 3 : block.size === 'md' ? 2 : 1;
+    return joinBlocks(avatar, heading(`${greeting} ${name}`.trim(), level), subtitle && `**${subtitle}**`);
+  }
+
+  if (variant === 'typing') {
+    const lines = str(p.typingLines)
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const typing = themedImage(ctx, {
+      alt: 'Typing SVG',
+      src: (palette) => svc.typingSvgUrl(lines.length ? lines : [subtitle || 'Hello world'], palette, block.align === 'center'),
+    });
+    return joinBlocks(avatar, heading(`${greeting} ${name}`.trim(), 1), typing);
+  }
+
+  const shape = str(p.bannerShape, 'wave') as 'wave' | 'gradient' | 'minimal';
+  const banner = card(ctx, {
+    name: assetName(block, 'banner'),
+    alt: `${greeting} ${name}`.trim(),
+    width: '100%',
+    svg: (style) => bannerSvg({ greeting, name, subtitle, shape, align: block.align }, style),
+    service: (palette) => svc.capsuleUrl({ greeting, name, subtitle, shape, animations: ctx.style.animations }, palette),
+  });
+  return joinBlocks(banner, avatar);
+};
+
+const about: Renderer = (block, ctx) => {
+  const p = block.props;
+  const bio = str(p.bio) || ctx.live.profile?.bio || '';
+  const items = list<{ emoji?: string; text?: string }>(p.items)
+    .filter((i) => str(i.text).trim())
+    .map((i) => `- ${str(i.emoji) ? `${str(i.emoji)} ` : ''}${str(i.text)}`)
+    .join('\n');
+  return joinBlocks(sectionTitle(block), bio, items);
+};
+
+const techStack: Renderer = (block, ctx) => {
+  const p = block.props;
+  const ids = list<string>(p.items).filter((x) => typeof x === 'string');
+  if (!ids.length) return joinBlocks(sectionTitle(block), '_Add technologies in the block settings._');
+  if (str(p.display) === 'icons') {
+    const icons = ids.map((id) => getTech(id).icon).filter((x): x is string => !!x);
+    const perLine = num(p.perLine, 8);
+    const image = themedImage(ctx, {
+      alt: ids.map((id) => getTech(id).label).join(', '),
+      src: (_, v) => svc.skillIconsUrl([...new Set(icons)], v === 'dark', perLine),
+    });
+    return joinBlocks(sectionTitle(block), image);
+  }
+  const palette = ctx.style.palettes[ctx.style.themeMode === 'dark' ? 'dark' : 'light'];
+  const usePalette = str(p.colorMode) === 'palette';
+  const badges = ids
+    .map((id) => {
+      const tech = getTech(id);
+      return img({
+        src: svc.shieldsBadge(tech.label, usePalette ? palette.primary : tech.color, ctx.style.badgeStyle, tech.logo),
+        alt: tech.label,
+      });
+    })
+    .join(' ');
+  return joinBlocks(sectionTitle(block), badges);
+};
+
+function statsData(ctx: RenderContext): GitHubStats {
+  return ctx.live.stats ?? { stars: 0, forks: 0, repos: 0, followers: 0 };
+}
+
+const githubStats: Renderer = (block, ctx) => {
+  const p = block.props;
+  const title = str(p.cardTitle) || `${ctx.displayName}'s GitHub stats`;
+  const rows: StatsOptions['rows'] = [];
+  if (bool(p.showStars, true)) rows.push({ key: 'stars', label: 'Total stars earned' });
+  if (bool(p.showCommits, true)) rows.push({ key: 'commits', label: `Commits (${new Date().getFullYear()})` });
+  if (bool(p.showPRs, true)) rows.push({ key: 'prs', label: 'Pull requests' });
+  if (bool(p.showIssues, true)) rows.push({ key: 'issues', label: 'Issues' });
+  if (bool(p.showContribs, true)) rows.push({ key: 'contributedTo', label: 'Contributed to' });
+  if (bool(p.showFollowers)) rows.push({ key: 'followers', label: 'Followers' });
+  const hide = [
+    !bool(p.showStars, true) && 'stars',
+    !bool(p.showCommits, true) && 'commits',
+    !bool(p.showPRs, true) && 'prs',
+    !bool(p.showIssues, true) && 'issues',
+    !bool(p.showContribs, true) && 'contribs',
+  ].filter((x): x is string => !!x);
+  const image = card(ctx, {
+    name: assetName(block, 'stats'),
+    alt: title,
+    width: sizeWidth(block.size, 495),
+    href: `https://github.com/${ctx.username}`,
+    svg: (style) => statsSvg({ title, rows }, statsData(ctx), style),
+    service: (palette) =>
+      svc.statsCardUrl(ctx.username, palette, ctx.style.radius, { hide, title: str(p.cardTitle), includePrivate: bool(p.includePrivate) }),
+  });
+  return joinBlocks(sectionTitle(block), image);
+};
+
+export function pickLanguages(langs: LanguageStat[], count: number, exclude: string[], usePalette?: { from: string; to: string }): LanguageStat[] {
+  const excluded = new Set(exclude.map((x) => x.trim().toLowerCase()).filter(Boolean));
+  const kept = langs.filter((l) => !excluded.has(l.name.toLowerCase())).slice(0, count);
+  const total = kept.reduce((sum, l) => sum + l.size, 0) || 1;
+  return kept.map((l, i) => ({
+    ...l,
+    percent: (l.size / total) * 100,
+    color: usePalette ? mix(usePalette.from, usePalette.to, kept.length > 1 ? i / (kept.length - 1) : 0) : l.color,
+  }));
+}
+
+const topLanguages: Renderer = (block, ctx) => {
+  const p = block.props;
+  const count = num(p.count, 6);
+  const exclude = str(p.exclude).split(',');
+  const layout = str(p.layout) === 'bars' ? 'bars' : 'compact';
+  const title = str(p.cardTitle) || 'Most used languages';
+  const image = card(ctx, {
+    name: assetName(block, 'languages'),
+    alt: title,
+    width: sizeWidth(block.size, 350),
+    svg: (style) =>
+      languagesSvg(
+        title,
+        pickLanguages(
+          ctx.live.languages ?? [],
+          count,
+          exclude,
+          str(p.colors) === 'palette' ? { from: style.palette.primary, to: style.palette.accent } : undefined,
+        ),
+        layout,
+        style,
+      ),
+    service: (palette) => svc.topLangsUrl(ctx.username, palette, ctx.style.radius, { count, layout, exclude: exclude.map((x) => x.trim()).filter(Boolean) }),
+  });
+  return joinBlocks(sectionTitle(block), image);
+};
+
+function resolveRepos(block: Block, ctx: RenderContext): { repo: RepoInfo; description: string }[] {
+  const p = block.props;
+  const all = ctx.live.repos ?? [];
+  if (str(p.source) === 'manual') {
+    return list<{ repo?: string; description?: string }>(p.repos)
+      .filter((r) => str(r.repo).trim())
+      .map((r) => {
+        const full = str(r.repo).trim();
+        const [owner, name] = full.includes('/') ? full.split('/', 2) : [ctx.username, full];
+        const found = all.find((x) => x.name.toLowerCase() === name.toLowerCase());
+        const repo: RepoInfo = found ?? {
+          name,
+          description: '',
+          url: `https://github.com/${owner}/${name}`,
+          stars: 0,
+          forks: 0,
+          language: '',
+          languageColor: '#8b949e',
+          topics: [],
+          isFork: false,
+          isPrivate: false,
+          pushedAt: '',
+        };
+        return { repo: { ...repo, url: found?.url ?? `https://github.com/${owner}/${name}` }, description: str(r.description) || repo.description };
+      });
+  }
+  return all
+    .filter((r) => !r.isPrivate && (bool(p.includeForks) || !r.isFork))
+    .filter((r) => r.name.toLowerCase() !== ctx.username.toLowerCase())
+    .sort((a, b) => b.stars - a.stars)
+    .slice(0, num(p.count, 4))
+    .map((repo) => ({ repo, description: repo.description }));
+}
+
+const projects: Renderer = (block, ctx) => {
+  const repos = resolveRepos(block, ctx);
+  const display = str(block.props.display, 'cards');
+  if (!repos.length) return joinBlocks(sectionTitle(block), '_No repositories yet — load live data or pick repositories manually._');
+  if (display === 'list') {
+    const items = repos
+      .map(({ repo, description }) => `- [**${escapeMdLabel(repo.name)}**](${repo.url})${description ? ` — ${description}` : ''}${repo.stars ? ` ⭐ ${repo.stars}` : ''}`)
+      .join('\n');
+    return joinBlocks(sectionTitle(block), items);
+  }
+  if (display === 'table') {
+    const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
+    const rows = repos
+      .map(({ repo, description }) => `| [${escapeMdLabel(repo.name)}](${repo.url}) | ${cell(description)} | ${cell(repo.language)} | ${repo.stars} |`)
+      .join('\n');
+    return joinBlocks(sectionTitle(block), `| Project | Description | Language | ⭐ |\n| --- | --- | --- | ---: |\n${rows}`);
+  }
+  const width = block.size === 'lg' ? '49%' : block.size === 'sm' ? 300 : 400;
+  const cards = repos.map(({ repo, description }) => {
+    const owner = repo.url.split('/').slice(-2, -1)[0] || ctx.username;
+    return card(ctx, {
+      name: assetName(block, `repo-${repo.name.toLowerCase().replace(/[^a-z0-9-]/g, '-')}`),
+      alt: repo.name,
+      width,
+      href: repo.url,
+      svg: (style) => repoSvg(repo, description, style),
+      service: (palette) => svc.pinCardUrl(owner, repo.name, palette, ctx.style.radius),
+    });
+  });
+  return joinBlocks(sectionTitle(block), cards.join('\n'));
+};
+
+const socials: Renderer = (block, ctx) => {
+  const p = block.props;
+  const display = str(p.display, 'badges');
+  const links = list<{ network?: string; value?: string }>(p.links)
+    .map((l) => ({ network: str(l.network, 'website'), value: str(l.value).trim() }))
+    .map((l) => ({ ...l, value: l.value || (l.network === 'github' ? ctx.username : '') }))
+    .filter((l) => l.value);
+  if (!links.length) return joinBlocks(sectionTitle(block), '_Add your profiles in the block settings._');
+  const items = links.map((l) => {
+    const net = SOCIALS[l.network] ?? SOCIALS.website;
+    const url = socialUrl(l.network, l.value);
+    if (display === 'links') return `[${net.label}](${url})`;
+    if (display === 'icons' && net.icon) {
+      return themedImage(ctx, { alt: net.label, href: url, width: 40, src: (_, v) => svc.skillIconsUrl([net.icon!], v === 'dark', 1) });
+    }
+    return link(url, img({ src: svc.shieldsBadge(net.label, net.color, ctx.style.badgeStyle, net.logo), alt: net.label }));
+  });
+  return joinBlocks(sectionTitle(block), items.join(display === 'links' ? ' · ' : '\n'));
+};
+
+const latestPosts: Renderer = (block, ctx) => {
+  const p = block.props;
+  const posts = (ctx.live.posts[block.id] ?? (ctx.live.source === 'sample' ? samplePosts() : [])).slice(0, num(p.count, 5));
+  if (!posts.length) return joinBlocks(sectionTitle(block), '_No posts found yet._');
+  const showDate = bool(p.showDate, true);
+  const items = posts
+    .map((post) => {
+      const date = showDate && post.date ? ` <sub>${escapeHtml(post.date.slice(0, 10))}</sub>` : '';
+      return `- [${escapeMdLabel(post.title)}](${post.url})${date}`;
+    })
+    .join('\n');
+  return joinBlocks(sectionTitle(block), items);
+};
+
+const contributionGraph: Renderer = (block, ctx) => {
+  const display = str(block.props.display, 'heatmap');
+  const width = sizeWidth(block.size, 800);
+  let image: string;
+  if (display === 'activity') {
+    image = themedImage(ctx, { alt: 'Activity graph', width, src: (palette) => svc.activityGraphUrl(ctx.username, palette, ctx.style.radius) });
+  } else if (display === 'streak') {
+    image = themedImage(ctx, { alt: 'GitHub streak', width: sizeWidth(block.size, 495), src: (palette) => svc.streakUrl(ctx.username, palette, ctx.style.radius) });
+  } else {
+    const contributions = ctx.live.contributions;
+    image = card(ctx, {
+      name: assetName(block, 'contributions'),
+      alt: 'Contribution graph',
+      width,
+      svg: (style) => heatmapSvg(str(block.props.cardTitle), contributions ?? { total: 0, weeks: [] }, style),
+      service: (palette) => svc.ghChartUrl(ctx.username, palette),
+    });
+  }
+  return joinBlocks(sectionTitle(block), image);
+};
+
+const quote: Renderer = (block, ctx) => {
+  const p = block.props;
+  const variant = str(p.variant, 'card');
+  const text = str(p.text).trim();
+  const author = str(p.author).trim();
+  if (variant === 'random') {
+    return themedImage(ctx, { alt: 'Random dev quote', width: sizeWidth(block.size, 600), src: (_, v) => svc.randomQuoteUrl(v === 'dark') });
+  }
+  if (variant === 'blockquote' || ctx.style.cardMode === 'service') {
+    const body = text.split('\n').map((line) => `> ${line}`).join('\n');
+    return `${body}${author ? `\n>\n> — **${author}**` : ''}`;
+  }
+  return svgAsset(ctx, { name: assetName(block, 'quote'), alt: `“${text}” — ${author}`, width: sizeWidth(block.size, 495), render: (style) => quoteSvg(text, author, style) });
+};
+
+const visitorCounter: Renderer = (block, ctx) => {
+  const palette = ctx.style.palettes[ctx.style.themeMode === 'dark' ? 'dark' : 'light'];
+  return img({ src: svc.visitorCounterUrl(ctx.username, str(block.props.label, 'Profile views'), palette.primary, ctx.style.badgeStyle), alt: 'Profile views' });
+};
+
+const wakatime: Renderer = (block, ctx) => {
+  const p = block.props;
+  const user = str(p.wakaUser) || ctx.username;
+  const count = num(p.count, 5);
+  const range = str(p.range, 'last_7_days');
+  const data = ctx.live.wakatime[block.id] ?? sampleWakaTime();
+  const image = card(ctx, {
+    name: assetName(block, 'wakatime'),
+    alt: 'WakaTime stats',
+    width: sizeWidth(block.size, 495),
+    href: `https://wakatime.com/@${user}`,
+    svg: (style) => wakatimeSvg('Coding activity', data, count, style),
+    service: (palette) => svc.wakatimeCardUrl(user, palette, ctx.style.radius, { count, range }),
+  });
+  return joinBlocks(sectionTitle(block), image);
+};
+
+const nowPlaying: Renderer = (block, ctx) => {
+  const p = block.props;
+  const href = str(p.link) || undefined;
+  if (str(p.provider) === 'spotify') {
+    const src = str(p.spotifyImageUrl).trim();
+    return joinBlocks(sectionTitle(block), src ? link(href, img({ src, alt: 'Spotify now playing', width: sizeWidth(block.size, 400) })) : '_Set a Spotify card image URL in the block settings._');
+  }
+  const track = ctx.live.nowPlaying[block.id] ?? sampleNowPlaying();
+  const lastfmUrl = href ?? (str(p.lastfmUser) ? `https://www.last.fm/user/${str(p.lastfmUser)}` : track.url);
+  if (ctx.style.cardMode === 'service') {
+    return joinBlocks(sectionTitle(block), `🎧 ${track.playing ? 'Now playing' : 'Last played'}: [**${escapeMdLabel(track.track)}** — ${escapeMdLabel(track.artist)}](${lastfmUrl})`);
+  }
+  const image = svgAsset(ctx, { name: assetName(block, 'now-playing'), alt: `${track.track} by ${track.artist}`, width: sizeWidth(block.size, 495), href: lastfmUrl, render: (style) => nowPlayingSvg(track, style) });
+  return joinBlocks(sectionTitle(block), image);
+};
+
+const customApi: Renderer = (block, ctx) => {
+  const p = block.props;
+  const url = str(p.url).trim();
+  if (!url) return joinBlocks(sectionTitle(block), '_Set a JSON URL in the block settings._');
+  if (str(p.mode) === 'live-badge') {
+    const palette = ctx.style.palettes[ctx.style.themeMode === 'dark' ? 'dark' : 'light'];
+    return joinBlocks(sectionTitle(block), img({ src: svc.shieldsDynamicJson(url, str(p.badgeQuery, '$'), str(p.badgeLabel), palette.primary, ctx.style.badgeStyle), alt: str(p.badgeLabel, 'value') }));
+  }
+  const template = str(p.template) || '{{.}}';
+  const data = ctx.live.custom[block.id];
+  return joinBlocks(sectionTitle(block), data === undefined ? '_Data will appear here once the API is fetched._' : renderTemplate(template, data));
+};
+
+const markdown: Renderer = (block) => str(block.props.content);
+
+const divider: Renderer = (block, ctx) => {
+  const variant = str(block.props.variant, 'line');
+  if (variant === 'space') return '<br />';
+  if (variant === 'wave') return svgAsset(ctx, { name: assetName(block, 'divider'), alt: '', width: '100%', render: (style) => dividerSvg(style) });
+  return '---';
+};
+
+export const RENDERERS: Record<BlockType, Renderer> = {
+  header,
+  about,
+  techStack,
+  githubStats,
+  topLanguages,
+  projects,
+  socials,
+  latestPosts,
+  contributionGraph,
+  quote,
+  visitorCounter,
+  wakatime,
+  nowPlaying,
+  customApi,
+  markdown,
+  divider,
+};
