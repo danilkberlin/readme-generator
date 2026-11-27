@@ -73,3 +73,27 @@ describe('commitToRepo', () => {
     await expect(commitToRepo({ token: 't', owner: 'octo', repo: 'octo', files, message: 'm', fetchImpl: gh.fetchImpl })).rejects.toThrow(/not found/);
   });
 });
+
+describe('commitToRepo with binary assets', () => {
+  it('uploads GIFs as base64 blobs and references them by sha', async () => {
+    let blobBody: Record<string, unknown> | undefined;
+    const gh = fakeGitHub({
+      'GET /repos/octo/octo': () => [200, { default_branch: 'main', html_url: 'u' }],
+      'GET /repos/octo/octo/git/ref/heads/main': () => [200, { object: { sha: 'c1' } }],
+      'GET /repos/octo/octo/git/commits/c1': () => [200, { tree: { sha: 't1' } }],
+      'POST /repos/octo/octo/git/blobs': (body) => {
+        blobBody = body;
+        return [201, { sha: 'b1' }];
+      },
+      'POST /repos/octo/octo/git/trees': () => [201, { sha: 't2' }],
+      'POST /repos/octo/octo/git/commits': () => [201, { sha: 'c2', html_url: 'x' }],
+      'PATCH /repos/octo/octo/git/refs/heads/main': () => [200, {}],
+    });
+    const gif = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]);
+    await commitToRepo({ token: 't', owner: 'octo', repo: 'octo', files: [{ path: 'README.md', content: '# Hi' }, { path: 'assets/readme/snake.gif', content: gif }], message: 'm', fetchImpl: gh.fetchImpl });
+    expect(blobBody).toEqual({ content: 'R0lGODlh', encoding: 'base64' });
+    const tree = gh.calls.find((c) => c.path === '/repos/octo/octo/git/trees')!.body!.tree as { path: string; sha?: string; content?: string }[];
+    expect(tree.find((e) => e.path.endsWith('.gif'))).toMatchObject({ sha: 'b1' });
+    expect(tree.find((e) => e.path === 'README.md')).toMatchObject({ content: '# Hi' });
+  });
+});
