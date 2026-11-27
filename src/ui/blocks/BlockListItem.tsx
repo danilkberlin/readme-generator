@@ -1,0 +1,81 @@
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import type { HTMLAttributes, Ref } from 'react';
+import { getBlockMeta } from '../../core/blocks/definitions';
+import type { Block } from '../../core/types';
+import { useEditor } from '../../state/store';
+
+export function blockSummary(block: Block): string {
+  const p = block.props;
+  const pick = (...keys: string[]) => {
+    for (const key of keys) {
+      const value = p[key];
+      if (typeof value === 'string' && value.trim()) return value.trim();
+    }
+    return '';
+  };
+  if (block.type === 'techStack' && Array.isArray(p.items)) return `${p.items.length} technologies`;
+  if (block.type === 'markdown') return pick('content').split('\n')[0].slice(0, 60) || 'Empty';
+  return pick('title', 'name', 'subtitle', 'text', 'label', 'url', 'cardTitle') || getBlockMeta(block.type).description;
+}
+
+interface RowProps extends HTMLAttributes<HTMLDivElement> {
+  block: Block;
+  handleProps?: HTMLAttributes<HTMLButtonElement>;
+  rowRef?: Ref<HTMLDivElement>;
+}
+
+export function BlockRow({ block, handleProps, rowRef, className = '', ...rest }: RowProps) {
+  const meta = getBlockMeta(block.type);
+  const selectedId = useEditor((s) => s.selectedId);
+  const { select, removeBlock, duplicateBlock, updateBlock } = useEditor.getState();
+  return (
+    <div
+      ref={rowRef}
+      className={`block-item${selectedId === block.id ? ' selected' : ''}${block.hidden ? ' hidden-block' : ''} ${className}`}
+      onClick={() => select(block.id)}
+      {...rest}
+    >
+      <button type="button" className="drag-handle" aria-label={`Reorder ${meta.label}`} {...handleProps}>
+        ⋮⋮
+      </button>
+      <span className="icon" aria-hidden>
+        {meta.icon}
+      </span>
+      <div className="meta">
+        <strong>{meta.label}</strong>
+        <small>{blockSummary(block)}</small>
+      </div>
+      <div className="actions" onClick={(e) => e.stopPropagation()}>
+        <button
+          type="button"
+          className="btn ghost icon sm"
+          title={block.hidden ? 'Show block' : 'Hide block'}
+          aria-label={block.hidden ? 'Show block' : 'Hide block'}
+          onClick={() => updateBlock(block.id, { hidden: !block.hidden })}
+        >
+          {block.hidden ? '🙈' : '👁️'}
+        </button>
+        <button type="button" className="btn ghost icon sm" title="Duplicate" aria-label="Duplicate block" onClick={() => duplicateBlock(block.id)}>
+          ⧉
+        </button>
+        <button type="button" className="btn ghost icon sm danger" title="Remove" aria-label="Remove block" onClick={() => removeBlock(block.id)}>
+          ✕
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function BlockListItem({ block, insertBefore }: { block: Block; insertBefore: boolean }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: block.id });
+  return (
+    <BlockRow
+      block={block}
+      rowRef={setNodeRef}
+      className={`${isDragging ? 'dragging' : ''}${insertBefore ? ' insert-before' : ''}`}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      handleProps={{ ...attributes, ...listeners }}
+    />
+  );
+}
