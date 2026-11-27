@@ -71,13 +71,15 @@ export function odometer(o: {
   const cw = fs * 0.62;
   const lh = Math.round(fs * 1.2);
   const chars = [...o.value];
-  const width = chars.length * cw;
+  const widths = chars.map((ch) => (/\d/.test(ch) ? cw : cw * 0.45));
+  const width = widths.reduce((a, b) => a + b, 0);
   const x0 = o.anchor === 'middle' ? o.x - width / 2 : o.anchor === 'end' ? o.x - width : o.x;
+  const offsets = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0));
   const top = o.y - fs;
   const css: string[] = [];
   const cols = chars
     .map((ch, i) => {
-      const cx = x0 + i * cw + cw / 2;
+      const cx = x0 + offsets[i] + widths[i] / 2;
       if (!/\d/.test(ch)) {
         return `<text x="${cx.toFixed(1)}" y="${o.y}" text-anchor="middle">${escapeXml(ch)}</text>`;
       }

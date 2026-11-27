@@ -14,6 +14,7 @@ import {
   type StatsOptions,
 } from '../svg/cards';
 import type { Block, BlockType, GitHubStats, LanguageStat, RepoInfo } from '../types';
+import { citySvg, snakeSvg, waveHeatmapSvg } from '../svg/graph';
 import { headingSvg } from '../svg/heading';
 import { parseScript, postRowSvg, terminalSvg, type TermLine } from '../svg/terminal';
 import { fillPlaceholders, stripMarkdown } from './placeholders';
@@ -349,6 +350,16 @@ const contributionGraph: Renderer = (block, ctx) => {
     image = themedImage(ctx, { alt: 'Activity graph', width, src: (palette) => svc.activityGraphUrl(ctx.username, palette, ctx.style.radius) });
   } else if (display === 'streak') {
     image = themedImage(ctx, { alt: 'GitHub streak', width: sizeWidth(block.size, 495), src: (palette) => svc.streakUrl(ctx.username, palette, ctx.style.radius) });
+  } else if (display === 'wave' || display === 'snake' || display === 'city') {
+    const data = ctx.live.contributions ?? { total: 0, weeks: [] };
+    const title = str(block.props.cardTitle);
+    const render = { wave: waveHeatmapSvg, snake: snakeSvg, city: citySvg }[display];
+    image = svgAsset(ctx, {
+      name: assetName(block, `contrib-${display}`),
+      alt: `Contribution graph (${display})`,
+      width: block.size === 'lg' ? '100%' : sizeWidth(block.size, display === 'city' ? 820 : 790),
+      render: (style) => render(title, data, style),
+    });
   } else {
     const contributions = ctx.live.contributions;
     image = card(ctx, {
