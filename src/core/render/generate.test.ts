@@ -31,7 +31,7 @@ describe('generate', () => {
     expect(assets.length).toBeGreaterThan(5);
     for (const asset of assets) {
       expect(asset.path).toMatch(/^assets\/readme\/[\w-]+\.svg$/);
-      expect(isValidXml(asset.content), asset.path).toBe(true);
+      expect(isValidXml(String(asset.content)), asset.path).toBe(true);
     }
     expect(markdown).toContain('<picture>');
     expect(markdown).toContain('(prefers-color-scheme: dark)');
@@ -64,7 +64,7 @@ describe('generate', () => {
     const { assets } = generate(doc, sampleLiveData('octocat'));
     expect(assets[0].content).not.toContain('<script>');
     expect(assets[0].content).toContain('&lt;script&gt;');
-    expect(isValidXml(assets[0].content)).toBe(true);
+    expect(isValidXml(String(assets[0].content))).toBe(true);
   });
 
   it('groups left/right blocks into a table in two-column layout', () => {

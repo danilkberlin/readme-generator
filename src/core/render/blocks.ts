@@ -17,6 +17,7 @@ import type { Block, BlockType, GitHubStats, LanguageStat, RepoInfo } from '../t
 import { level, monthTotals, streaks, trophies, weekdayTotals } from '../metrics';
 import { levelSvg, rhythmSvg, streakSvg, trophiesSvg, yearStatsSvg } from '../svg/gamify';
 import { citySvg, snakeSvg, waveHeatmapSvg } from '../svg/graph';
+import { snakeGif } from '../gif/snake';
 import { headingSvg } from '../svg/heading';
 import { marqueeSvg, techGridSvg } from '../svg/showcase';
 import { activitySvg } from '../svg/activity';
@@ -32,6 +33,7 @@ import {
   assetName,
   bool,
   card,
+  gifAsset,
   list,
   num,
   type RenderContext,
@@ -420,6 +422,11 @@ const contributionGraph: Renderer = (block, ctx) => {
     image = themedImage(ctx, { alt: 'Activity graph', width, src: (palette) => svc.activityGraphUrl(ctx.username, palette, ctx.style.radius) });
   } else if (display === 'streak') {
     image = themedImage(ctx, { alt: 'GitHub streak', width: sizeWidth(block.size, 495), src: (palette) => svc.streakUrl(ctx.username, palette, ctx.style.radius) });
+  } else if (display === 'snake-gif') {
+    const data = ctx.live.contributions;
+    image = data?.weeks.length
+      ? gifAsset(ctx, { name: assetName(block, 'contrib-snake'), alt: 'Snake eating my contributions', width: block.size === 'lg' ? '100%' : sizeWidth(block.size, 562), render: (palette) => snakeGif(data, palette) })
+      : svgAsset(ctx, { name: assetName(block, 'contrib-snake'), alt: 'Contribution snake', width: sizeWidth(block.size, 800), render: (style) => snakeSvg(str(block.props.cardTitle), { total: 0, weeks: [] }, style) });
   } else if (display === 'wave' || display === 'snake' || display === 'city') {
     const data = ctx.live.contributions ?? { total: 0, weeks: [] };
     const title = str(block.props.cardTitle);

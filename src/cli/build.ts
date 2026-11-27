@@ -56,7 +56,7 @@ export async function build(args: BuildArgs): Promise<BuildSummary> {
     written.push(file.path);
     if (args.dryRun) continue;
     await mkdir(dirname(target), { recursive: true });
-    await writeFile(target, file.content, 'utf8');
+    await writeFile(target, file.content);
   }
 
   // Remove SVGs in the assets folder that the README no longer references.
@@ -66,7 +66,7 @@ export async function build(args: BuildArgs): Promise<BuildSummary> {
     const keep = new Set(result.assets.map((a) => a.path));
     for (const name of await readdir(assetsDir)) {
       const path = `${doc.assetsDir}/${name}`;
-      if (name.endsWith('.svg') && !keep.has(path)) {
+      if (/\.(svg|gif)$/.test(name) && !keep.has(path)) {
         removed.push(path);
         if (!args.dryRun) await rm(join(assetsDir, name));
       }

@@ -3,7 +3,7 @@ import type { Asset } from '../../core/render/context';
 
 /** Object URLs for generated SVG assets, reused while content is unchanged. */
 export function useAssetUrls(assets: Asset[]): Map<string, string> {
-  const cache = useRef(new Map<string, { content: string; url: string }>());
+  const cache = useRef(new Map<string, { content: string | Uint8Array; url: string }>());
   const last = useRef<Map<string, string>>(new Map());
 
   const urls = useMemo(() => {
@@ -15,7 +15,9 @@ export function useAssetUrls(assets: Asset[]): Map<string, string> {
         continue;
       }
       if (cached) URL.revokeObjectURL(cached.url);
-      const url = URL.createObjectURL(new Blob([asset.content], { type: 'image/svg+xml' }));
+      const type = asset.path.endsWith('.gif') ? 'image/gif' : 'image/svg+xml';
+      const part: BlobPart = typeof asset.content === 'string' ? asset.content : (asset.content as Uint8Array<ArrayBuffer>);
+      const url = URL.createObjectURL(new Blob([part], { type }));
       cache.current.set(asset.path, { content: asset.content, url });
       next.set(asset.path, url);
     }

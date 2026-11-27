@@ -418,7 +418,7 @@ export const BLOCKS: BlockMeta[] = [
     fields: [
       titleField,
       { kind: 'text', key: 'cardTitle', label: 'Card title', placeholder: 'Generated from your stats', showIf: (props) => ['heatmap', 'wave', 'snake', 'city'].includes(String(props.display)) },
-      { kind: 'select', key: 'display', label: 'Display', options: opt(['wave', '🌊 Animated wave'], ['snake', '🐍 Snake eating contributions'], ['city', '🏙️ 3D isometric city'], ['heatmap', 'Classic heatmap'], ['activity', 'Activity line (service)'], ['streak', 'Streak stats (service)']) },
+      { kind: 'select', key: 'display', label: 'Display', options: opt(['wave', '🌊 Animated wave'], ['snake', '🐍 Snake eating contributions'], ['snake-gif', '🎞️ Snake (GIF animation)'], ['city', '🏙️ 3D isometric city'], ['heatmap', 'Classic heatmap'], ['activity', 'Activity line (service)'], ['streak', 'Streak stats (service)']) },
     ],
   },
   {

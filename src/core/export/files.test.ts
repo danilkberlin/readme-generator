@@ -18,7 +18,7 @@ describe('repo files', () => {
     expect(paths).toContain(WORKFLOW_PATH);
     expect(paths.filter((p) => p.endsWith('.svg')).length).toBeGreaterThanOrEqual(2);
     const config = files.find((f) => f.path === '.readme/config.json')!;
-    expect(parseConfig(config.content).blocks).toHaveLength(2);
+    expect(parseConfig(String(config.content)).blocks).toHaveLength(2);
   });
 
   it('can skip assets and config', () => {
