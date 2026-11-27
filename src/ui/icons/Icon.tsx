@@ -96,6 +96,7 @@ const ICONS = {
   oneColumn: <><rect x="3" y="4" width="18" height="16" rx="2.5" />{P('M7 8.5h10M7 12h10M7 15.5h6')}</>,
   heart: <>{P('M12 20.5s-8.5-4.9-8.5-11A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 8.5 3c0 6.1-8.5 11-8.5 11Z')}</>,
   activity: <>{P('M2 12h4l3-8 4 16 3-8h6')}</>,
+  maximize: <>{P('M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7')}</>,
   layers: <>{P('m12 2.5 9.5 5-9.5 5-9.5-5Z')}{P('m2.5 12.5 9.5 5 9.5-5')}{P('m2.5 17 9.5 5 9.5-5')}</>,
 } satisfies Record<string, ReactNode>;
 

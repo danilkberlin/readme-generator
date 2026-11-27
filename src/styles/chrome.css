@@ -341,3 +341,8 @@ kbd {
     transition: none;
   }
 }
+
+a.brand {
+  color: inherit;
+  text-decoration: none;
+}

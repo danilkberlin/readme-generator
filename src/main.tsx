@@ -10,10 +10,11 @@ import './styles/forms.css';
 import './styles/appearance.css';
 import './styles/data.css';
 import './styles/overlays.css';
-import { App } from './ui/App';
+import './styles/landing.css';
+import { Root } from './ui/Root';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Root />
   </StrictMode>,
 );

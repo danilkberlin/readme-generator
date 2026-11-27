@@ -5,18 +5,20 @@ import { useDoc } from '../../state/store';
  * Living background: palette-tinted aurora blobs, a fading tech grid, film grain
  * and a soft spotlight that follows the cursor. Sits behind the glass panels.
  */
-export function Backdrop() {
+export const BRAND = { primary: '#8b6cff', accent: '#f472b6' };
+
+export function Backdrop({ brand = false }: { brand?: boolean }) {
   const doc = useDoc();
   const spot = useRef<HTMLDivElement>(null);
 
   // Tint the whole editor with the README's own palette.
   useEffect(() => {
     const dark = !globalThis.matchMedia?.('(prefers-color-scheme: light)').matches;
-    const p = dark ? doc.style.palettes.dark : doc.style.palettes.light;
+    const p = brand ? BRAND : dark ? doc.style.palettes.dark : doc.style.palettes.light;
     const root = document.documentElement.style;
     root.setProperty('--glow-1', p.primary);
     root.setProperty('--glow-2', p.accent);
-  }, [doc.style.palettes]);
+  }, [doc.style.palettes, brand]);
 
   useEffect(() => {
     let frame = 0;
