@@ -5,6 +5,7 @@ import './styles/icons.css';
 import './styles/theme.css';
 import './styles/chrome.css';
 import './styles/panels.css';
+import './styles/stage.css';
 import { App } from './ui/App';
 
 createRoot(document.getElementById('root')!).render(
