@@ -109,6 +109,7 @@ export function sampleLiveData(username = ''): LiveData {
     wakatime: {},
     nowPlaying: {},
     custom: {},
+    icons: {},
     errors: [],
   };
 }

@@ -177,7 +177,7 @@ export const BLOCKS: BlockMeta[] = [
     fields: [
       titleField,
       { kind: 'tech', key: 'items', label: 'Technologies' },
-      { kind: 'select', key: 'display', label: 'Display', options: opt(['badges', 'Badges (shields.io)'], ['icons', 'Icons (skillicons.dev)']) },
+      { kind: 'select', key: 'display', label: 'Display', options: opt(['marquee', '🎞️ Scrolling marquee'], ['grid', '🧊 Floating icon grid'], ['badges', 'Badges (shields.io)'], ['icons', 'Icons (skillicons.dev)']) },
       { kind: 'select', key: 'colorMode', label: 'Badge colors', options: opt(['brand', 'Brand colors'], ['palette', 'Palette primary']), showIf: is('display', 'badges') },
       { kind: 'number', key: 'perLine', label: 'Icons per line', min: 3, max: 15, showIf: is('display', 'icons') },
     ],

@@ -72,16 +72,12 @@ export const useLive = create<LiveState>((set, get) => ({
     const { tokens, corsProxy } = get();
     const key = liveDataKey(doc, tokens);
     const id = ++requestId;
-    if (!doc.username) {
-      set({ data: sampleLiveData(''), status: 'idle', lastKey: key });
-      return;
-    }
     set({ status: 'loading', lastKey: key });
     if (force) cache.clear();
     const data = await fetchLiveData(doc, tokens, { cache, force, corsProxy: corsProxy.trim() || undefined, env: 'browser' });
     if (id !== requestId) return; // a newer request superseded this one
-    const githubFailed = data.source === 'sample';
-    set({ data, status: githubFailed ? 'error' : 'ready' });
+    const githubFailed = data.source === 'sample' && !!doc.username;
+    set({ data, status: githubFailed ? 'error' : doc.username ? 'ready' : 'idle' });
   },
 }));
 

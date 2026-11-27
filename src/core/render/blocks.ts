@@ -18,6 +18,7 @@ import { level, monthTotals, streaks, trophies, weekdayTotals } from '../metrics
 import { levelSvg, rhythmSvg, streakSvg, trophiesSvg, yearStatsSvg } from '../svg/gamify';
 import { citySvg, snakeSvg, waveHeatmapSvg } from '../svg/graph';
 import { headingSvg } from '../svg/heading';
+import { marqueeSvg, techGridSvg } from '../svg/showcase';
 import { parseScript, postRowSvg, terminalSvg, type TermLine } from '../svg/terminal';
 import { fillPlaceholders, stripMarkdown } from './placeholders';
 import { getTech, SOCIALS, socialUrl } from './catalog';
@@ -138,6 +139,20 @@ const techStack: Renderer = (block, ctx) => {
   const p = block.props;
   const ids = list<string>(p.items).filter((x) => typeof x === 'string');
   if (!ids.length) return emptyState(block, ctx, 'Add technologies in the block settings.');
+  if (str(p.display) === 'marquee' || str(p.display) === 'grid') {
+    const techs = ids.map((id) => {
+      const tech = getTech(id);
+      return { label: tech.label, color: tech.color, path: ctx.live.icons[tech.logo] };
+    });
+    const grid = str(p.display) === 'grid';
+    const image = svgAsset(ctx, {
+      name: assetName(block, grid ? 'tech-grid' : 'tech-marquee'),
+      alt: ids.map((id) => getTech(id).label).join(', '),
+      width: grid ? undefined : '100%',
+      render: (style) => (grid ? techGridSvg(techs, style) : marqueeSvg(techs, style)),
+    });
+    return joinBlocks(sectionTitle(block, ctx), image);
+  }
   if (str(p.display) === 'icons') {
     const icons = ids.map((id) => getTech(id).icon).filter((x): x is string => !!x);
     const perLine = num(p.perLine, 8);

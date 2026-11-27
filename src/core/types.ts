@@ -167,6 +167,13 @@ export interface NowPlaying {
   playing: boolean;
 }
 
+export interface ActivityEvent {
+  kind: 'push' | 'pr' | 'merge' | 'issue' | 'star' | 'create' | 'release' | 'fork' | 'review' | 'comment';
+  repo: string;
+  text: string;
+  date: string;
+}
+
 export type DataSource = 'sample' | 'public' | 'token';
 
 export interface LiveData {
@@ -182,6 +189,9 @@ export interface LiveData {
   wakatime: Record<string, WakaTimeStats>;
   nowPlaying: Record<string, NowPlaying>;
   custom: Record<string, unknown>;
+  /** simple-icons path data keyed by slug. */
+  icons: Record<string, string>;
+  events?: ActivityEvent[];
   errors: string[];
   rateLimit?: { remaining: number; limit: number; reset: number };
 }
