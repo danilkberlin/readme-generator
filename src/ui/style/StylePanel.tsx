@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { derivePalettes, extractColors, fixPalette, palettesFromColors, type ColorCluster } from '../../core/palette';
 import { shieldsBadge } from '../../core/render/services';
 import { getPalettePreset, PALETTE_PRESETS, THEME_PRESETS, applyTheme } from '../../core/themes';
-import type { BadgeStyle, CardMode, Layout, Palette, ThemeMode } from '../../core/types';
+import type { BadgeStyle, CardMode, HeadingEffect, Layout, Palette, TextMode, ThemeMode } from '../../core/types';
 import { useLive } from '../../state/live';
 import { useDoc, useEditor } from '../../state/store';
 import { avatarUrlFor, loadImagePixels } from './avatar';
@@ -26,6 +26,17 @@ const CARD_MODES: { value: CardMode; label: string; help: string }[] = [
     help: 'Cards are rendered here with your palette and live data and saved to the repo (commit, bundle or GitHub Action).',
   },
   { value: 'service', label: 'Public services', help: 'Cards are served by github-readme-stats & co. Works with copy-paste, palette passed as URL params.' },
+];
+const TEXT_MODES: { value: TextMode; label: string; help: string }[] = [
+  { value: 'markdown', label: 'Markdown text', help: 'Titles and lists are regular Markdown.' },
+  { value: 'images', label: 'Images only', help: 'Titles, about, posts and lists become animated SVG images — no static text.' },
+];
+const HEADING_EFFECTS: { value: HeadingEffect; label: string }[] = [
+  { value: 'gradient', label: 'Flowing gradient' },
+  { value: 'glitch', label: 'Glitch' },
+  { value: 'neon', label: 'Neon flicker' },
+  { value: 'typewriter', label: 'Typewriter' },
+  { value: 'wave', label: 'Letter wave' },
 ];
 const BADGE_STYLES: BadgeStyle[] = ['flat', 'flat-square', 'plastic', 'for-the-badge', 'social'];
 const PALETTE_KEYS: (keyof Palette)[] = ['primary', 'accent', 'background', 'text'];
@@ -111,6 +122,30 @@ export function StylePanel() {
           ))}
         </div>
         {style.layout === 'two-column' && <p className="faint small">Set each block’s column (left / right) in its settings.</p>}
+      </section>
+
+      <section className="section">
+        <h3 className="section-title">Text</h3>
+        <div className="segmented full">
+          {TEXT_MODES.map((m) => (
+            <button key={m.value} type="button" aria-pressed={style.textMode === m.value} onClick={() => updateStyle({ textMode: m.value })}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+        <p className="faint small">{TEXT_MODES.find((m) => m.value === style.textMode)?.help}</p>
+        {style.textMode === 'images' && (
+          <div className="field" style={{ marginTop: 10 }}>
+            <label htmlFor="heading-effect">Heading animation</label>
+            <select id="heading-effect" className="select" value={style.headingEffect} onChange={(e) => updateStyle({ headingEffect: e.target.value as HeadingEffect })}>
+              {HEADING_EFFECTS.map((h) => (
+                <option key={h.value} value={h.value}>
+                  {h.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </section>
 
       <section className="section">

@@ -81,6 +81,8 @@ export function defaultStyle(): StyleSettings {
       cardMode: 'svg',
       animations: false,
       radius: 10,
+      textMode: 'markdown',
+      headingEffect: 'gradient',
     },
     'github',
   );

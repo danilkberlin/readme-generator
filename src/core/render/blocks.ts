@@ -14,6 +14,7 @@ import {
   type StatsOptions,
 } from '../svg/cards';
 import type { Block, BlockType, GitHubStats, LanguageStat, RepoInfo } from '../types';
+import { headingSvg } from '../svg/heading';
 import { getTech, SOCIALS, socialUrl } from './catalog';
 import {
   assetName,
@@ -33,7 +34,18 @@ import { renderTemplate } from './template';
 
 type Renderer = (block: Block, ctx: RenderContext) => string;
 
-const sectionTitle = (block: Block) => heading(str(block.props.title));
+/** Section title: Markdown heading, or an animated heading image in image-only mode. */
+function sectionTitle(block: Block, ctx?: RenderContext): string {
+  const title = str(block.props.title).trim();
+  if (!title) return '';
+  if (!ctx || ctx.style.textMode !== 'images') return heading(title);
+  return svgAsset(ctx, {
+    name: assetName(block, 'title'),
+    alt: title,
+    width: '100%',
+    render: (style) => headingSvg({ text: title, effect: ctx.style.headingEffect, align: block.align, framed: ctx.style.themeMode !== 'auto' }, style),
+  });
+}
 
 /* ------------------------------------------------------------------------- */
 
@@ -83,13 +95,13 @@ const about: Renderer = (block, ctx) => {
     .filter((i) => str(i.text).trim())
     .map((i) => `- ${str(i.emoji) ? `${str(i.emoji)} ` : ''}${str(i.text)}`)
     .join('\n');
-  return joinBlocks(sectionTitle(block), bio, items);
+  return joinBlocks(sectionTitle(block, ctx), bio, items);
 };
 
 const techStack: Renderer = (block, ctx) => {
   const p = block.props;
   const ids = list<string>(p.items).filter((x) => typeof x === 'string');
-  if (!ids.length) return joinBlocks(sectionTitle(block), '_Add technologies in the block settings._');
+  if (!ids.length) return joinBlocks(sectionTitle(block, ctx), '_Add technologies in the block settings._');
   if (str(p.display) === 'icons') {
     const icons = ids.map((id) => getTech(id).icon).filter((x): x is string => !!x);
     const perLine = num(p.perLine, 8);
@@ -97,7 +109,7 @@ const techStack: Renderer = (block, ctx) => {
       alt: ids.map((id) => getTech(id).label).join(', '),
       src: (_, v) => svc.skillIconsUrl([...new Set(icons)], v === 'dark', perLine),
     });
-    return joinBlocks(sectionTitle(block), image);
+    return joinBlocks(sectionTitle(block, ctx), image);
   }
   const palette = ctx.style.palettes[ctx.style.themeMode === 'dark' ? 'dark' : 'light'];
   const usePalette = str(p.colorMode) === 'palette';
@@ -110,7 +122,7 @@ const techStack: Renderer = (block, ctx) => {
       });
     })
     .join(' ');
-  return joinBlocks(sectionTitle(block), badges);
+  return joinBlocks(sectionTitle(block, ctx), badges);
 };
 
 function statsData(ctx: RenderContext): GitHubStats {
@@ -143,7 +155,7 @@ const githubStats: Renderer = (block, ctx) => {
     service: (palette) =>
       svc.statsCardUrl(ctx.username, palette, ctx.style.radius, { hide, title: str(p.cardTitle), includePrivate: bool(p.includePrivate) }),
   });
-  return joinBlocks(sectionTitle(block), image);
+  return joinBlocks(sectionTitle(block, ctx), image);
 };
 
 export function pickLanguages(langs: LanguageStat[], count: number, exclude: string[], usePalette?: { from: string; to: string }): LanguageStat[] {
@@ -181,7 +193,7 @@ const topLanguages: Renderer = (block, ctx) => {
       ),
     service: (palette) => svc.topLangsUrl(ctx.username, palette, ctx.style.radius, { count, layout, exclude: exclude.map((x) => x.trim()).filter(Boolean) }),
   });
-  return joinBlocks(sectionTitle(block), image);
+  return joinBlocks(sectionTitle(block, ctx), image);
 };
 
 function resolveRepos(block: Block, ctx: RenderContext): { repo: RepoInfo; description: string }[] {
@@ -221,19 +233,19 @@ function resolveRepos(block: Block, ctx: RenderContext): { repo: RepoInfo; descr
 const projects: Renderer = (block, ctx) => {
   const repos = resolveRepos(block, ctx);
   const display = str(block.props.display, 'cards');
-  if (!repos.length) return joinBlocks(sectionTitle(block), '_No repositories yet — load live data or pick repositories manually._');
+  if (!repos.length) return joinBlocks(sectionTitle(block, ctx), '_No repositories yet — load live data or pick repositories manually._');
   if (display === 'list') {
     const items = repos
       .map(({ repo, description }) => `- [**${escapeMdLabel(repo.name)}**](${repo.url})${description ? ` — ${description}` : ''}${repo.stars ? ` ⭐ ${repo.stars}` : ''}`)
       .join('\n');
-    return joinBlocks(sectionTitle(block), items);
+    return joinBlocks(sectionTitle(block, ctx), items);
   }
   if (display === 'table') {
     const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
     const rows = repos
       .map(({ repo, description }) => `| [${escapeMdLabel(repo.name)}](${repo.url}) | ${cell(description)} | ${cell(repo.language)} | ${repo.stars} |`)
       .join('\n');
-    return joinBlocks(sectionTitle(block), `| Project | Description | Language | ⭐ |\n| --- | --- | --- | ---: |\n${rows}`);
+    return joinBlocks(sectionTitle(block, ctx), `| Project | Description | Language | ⭐ |\n| --- | --- | --- | ---: |\n${rows}`);
   }
   const width = block.size === 'lg' ? '49%' : block.size === 'sm' ? 300 : 400;
   const cards = repos.map(({ repo, description }) => {
@@ -247,7 +259,7 @@ const projects: Renderer = (block, ctx) => {
       service: (palette) => svc.pinCardUrl(owner, repo.name, palette, ctx.style.radius),
     });
   });
-  return joinBlocks(sectionTitle(block), cards.join('\n'));
+  return joinBlocks(sectionTitle(block, ctx), cards.join('\n'));
 };
 
 const socials: Renderer = (block, ctx) => {
@@ -257,7 +269,7 @@ const socials: Renderer = (block, ctx) => {
     .map((l) => ({ network: str(l.network, 'website'), value: str(l.value).trim() }))
     .map((l) => ({ ...l, value: l.value || (l.network === 'github' ? ctx.username : '') }))
     .filter((l) => l.value);
-  if (!links.length) return joinBlocks(sectionTitle(block), '_Add your profiles in the block settings._');
+  if (!links.length) return joinBlocks(sectionTitle(block, ctx), '_Add your profiles in the block settings._');
   const items = links.map((l) => {
     const net = SOCIALS[l.network] ?? SOCIALS.website;
     const url = socialUrl(l.network, l.value);
@@ -267,13 +279,13 @@ const socials: Renderer = (block, ctx) => {
     }
     return link(url, img({ src: svc.shieldsBadge(net.label, net.color, ctx.style.badgeStyle, net.logo), alt: net.label }));
   });
-  return joinBlocks(sectionTitle(block), items.join(display === 'links' ? ' · ' : '\n'));
+  return joinBlocks(sectionTitle(block, ctx), items.join(display === 'links' ? ' · ' : '\n'));
 };
 
 const latestPosts: Renderer = (block, ctx) => {
   const p = block.props;
   const posts = (ctx.live.posts[block.id] ?? (ctx.live.source === 'sample' ? samplePosts() : [])).slice(0, num(p.count, 5));
-  if (!posts.length) return joinBlocks(sectionTitle(block), '_No posts found yet._');
+  if (!posts.length) return joinBlocks(sectionTitle(block, ctx), '_No posts found yet._');
   const showDate = bool(p.showDate, true);
   const items = posts
     .map((post) => {
@@ -281,7 +293,7 @@ const latestPosts: Renderer = (block, ctx) => {
       return `- [${escapeMdLabel(post.title)}](${post.url})${date}`;
     })
     .join('\n');
-  return joinBlocks(sectionTitle(block), items);
+  return joinBlocks(sectionTitle(block, ctx), items);
 };
 
 const contributionGraph: Renderer = (block, ctx) => {
@@ -302,7 +314,7 @@ const contributionGraph: Renderer = (block, ctx) => {
       service: (palette) => svc.ghChartUrl(ctx.username, palette),
     });
   }
-  return joinBlocks(sectionTitle(block), image);
+  return joinBlocks(sectionTitle(block, ctx), image);
 };
 
 const quote: Renderer = (block, ctx) => {
@@ -339,7 +351,7 @@ const wakatime: Renderer = (block, ctx) => {
     svg: (style) => wakatimeSvg('Coding activity', data, count, style),
     service: (palette) => svc.wakatimeCardUrl(user, palette, ctx.style.radius, { count, range }),
   });
-  return joinBlocks(sectionTitle(block), image);
+  return joinBlocks(sectionTitle(block, ctx), image);
 };
 
 const nowPlaying: Renderer = (block, ctx) => {
@@ -347,28 +359,28 @@ const nowPlaying: Renderer = (block, ctx) => {
   const href = str(p.link) || undefined;
   if (str(p.provider) === 'spotify') {
     const src = str(p.spotifyImageUrl).trim();
-    return joinBlocks(sectionTitle(block), src ? link(href, img({ src, alt: 'Spotify now playing', width: sizeWidth(block.size, 400) })) : '_Set a Spotify card image URL in the block settings._');
+    return joinBlocks(sectionTitle(block, ctx), src ? link(href, img({ src, alt: 'Spotify now playing', width: sizeWidth(block.size, 400) })) : '_Set a Spotify card image URL in the block settings._');
   }
   const track = ctx.live.nowPlaying[block.id] ?? sampleNowPlaying();
   const lastfmUrl = href ?? (str(p.lastfmUser) ? `https://www.last.fm/user/${str(p.lastfmUser)}` : track.url);
   if (ctx.style.cardMode === 'service') {
-    return joinBlocks(sectionTitle(block), `🎧 ${track.playing ? 'Now playing' : 'Last played'}: [**${escapeMdLabel(track.track)}** — ${escapeMdLabel(track.artist)}](${lastfmUrl})`);
+    return joinBlocks(sectionTitle(block, ctx), `🎧 ${track.playing ? 'Now playing' : 'Last played'}: [**${escapeMdLabel(track.track)}** — ${escapeMdLabel(track.artist)}](${lastfmUrl})`);
   }
   const image = svgAsset(ctx, { name: assetName(block, 'now-playing'), alt: `${track.track} by ${track.artist}`, width: sizeWidth(block.size, 495), href: lastfmUrl, render: (style) => nowPlayingSvg(track, style) });
-  return joinBlocks(sectionTitle(block), image);
+  return joinBlocks(sectionTitle(block, ctx), image);
 };
 
 const customApi: Renderer = (block, ctx) => {
   const p = block.props;
   const url = str(p.url).trim();
-  if (!url) return joinBlocks(sectionTitle(block), '_Set a JSON URL in the block settings._');
+  if (!url) return joinBlocks(sectionTitle(block, ctx), '_Set a JSON URL in the block settings._');
   if (str(p.mode) === 'live-badge') {
     const palette = ctx.style.palettes[ctx.style.themeMode === 'dark' ? 'dark' : 'light'];
-    return joinBlocks(sectionTitle(block), img({ src: svc.shieldsDynamicJson(url, str(p.badgeQuery, '$'), str(p.badgeLabel), palette.primary, ctx.style.badgeStyle), alt: str(p.badgeLabel, 'value') }));
+    return joinBlocks(sectionTitle(block, ctx), img({ src: svc.shieldsDynamicJson(url, str(p.badgeQuery, '$'), str(p.badgeLabel), palette.primary, ctx.style.badgeStyle), alt: str(p.badgeLabel, 'value') }));
   }
   const template = str(p.template) || '{{.}}';
   const data = ctx.live.custom[block.id];
-  return joinBlocks(sectionTitle(block), data === undefined ? '_Data will appear here once the API is fetched._' : renderTemplate(template, data));
+  return joinBlocks(sectionTitle(block, ctx), data === undefined ? '_Data will appear here once the API is fetched._' : renderTemplate(template, data));
 };
 
 const markdown: Renderer = (block) => str(block.props.content);

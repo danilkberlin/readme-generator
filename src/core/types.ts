@@ -49,6 +49,9 @@ export type ThemeMode = 'auto' | 'light' | 'dark';
 /** `svg`: cards are generated locally (palette baked in) and committed as files.
  *  `service`: cards are served by public services (github-readme-stats, …). */
 export type CardMode = 'svg' | 'service';
+/** `images`: section titles and text-heavy blocks are rendered as animated images too. */
+export type TextMode = 'markdown' | 'images';
+export type HeadingEffect = 'gradient' | 'glitch' | 'neon' | 'typewriter' | 'wave';
 
 export interface StyleSettings {
   themeId: string;
@@ -60,6 +63,8 @@ export interface StyleSettings {
   animations: boolean;
   /** Corner radius for generated SVG cards. */
   radius: number;
+  textMode: TextMode;
+  headingEffect: HeadingEffect;
 }
 
 export interface ReadmeDoc {
