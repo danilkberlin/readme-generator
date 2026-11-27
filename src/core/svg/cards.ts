@@ -300,7 +300,7 @@ export function quoteSvg(text: string, author: string, style: CardStyle, caption
   <g class="${fadeClass(style).trim()}">
   ${lines.map((line, i) => `<text x="60" y="${48 + i * 24}" class="text" style="font-size:16px;font-style:italic">${escapeXml(line)}</text>`).join('\n  ')}
   </g>
-  ${author ? `<text x="${width - 28}" y="${48 + lines.length * 24 + 14}" text-anchor="end" class="text bold${fadeClass(style)}" fill="${palette.primary}" style="fill:${palette.primary}"${delay(style, 300)}>— ${escapeXml(author)}</text>` : ''}
+  ${author ? `<text x="${width - 28}" y="${48 + lines.length * 24 + 14}" text-anchor="end" class="text bold${fadeClass(style)}" style="fill:${palette.primary}${style.animations ? ';animation-delay:300ms' : ''}">— ${escapeXml(author)}</text>` : ''}
   </g>`;
   return frame({ width, height, style, body, label: `Quote by ${author || 'unknown'}` });
 }

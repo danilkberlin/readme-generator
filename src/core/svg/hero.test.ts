@@ -28,3 +28,10 @@ describe('hero banners', () => {
     expect(quoteOfTheDay(new Date('2026-11-27'))).not.toEqual(quoteOfTheDay(new Date('2026-11-28')));
   });
 });
+
+describe('quote card', () => {
+  it('stays valid XML with animations and a caption', async () => {
+    const { quoteSvg } = await import('./cards');
+    expect(valid(quoteSvg('Ship it.', 'Someone', { ...style, animations: true }, 'Quote of the day'))).toBe(true);
+  });
+});
