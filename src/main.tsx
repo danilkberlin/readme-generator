@@ -4,6 +4,7 @@ import './styles/app.css';
 import './styles/icons.css';
 import './styles/theme.css';
 import './styles/chrome.css';
+import './styles/panels.css';
 import { App } from './ui/App';
 
 createRoot(document.getElementById('root')!).render(

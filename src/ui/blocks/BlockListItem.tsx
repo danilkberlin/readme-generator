@@ -22,26 +22,28 @@ export function blockSummary(block: Block): string {
 
 interface RowProps extends HTMLAttributes<HTMLDivElement> {
   block: Block;
+  index?: number;
   handleProps?: HTMLAttributes<HTMLButtonElement>;
   rowRef?: Ref<HTMLDivElement>;
 }
 
-export function BlockRow({ block, handleProps, rowRef, className = '', ...rest }: RowProps) {
+export function BlockRow({ block, index = 0, handleProps, rowRef, className = '', style, ...rest }: RowProps) {
   const meta = getBlockMeta(block.type);
   const selectedId = useEditor((s) => s.selectedId);
   const { select, removeBlock, duplicateBlock, updateBlock } = useEditor.getState();
   return (
     <div
       ref={rowRef}
-      className={`block-item${selectedId === block.id ? ' selected' : ''}${block.hidden ? ' hidden-block' : ''} ${className}`}
+      className={`block-item cat-${meta.category}${selectedId === block.id ? ' selected glow-border' : ''}${block.hidden ? ' hidden-block' : ''} ${className}`}
+      style={{ '--i': index, ...style } as React.CSSProperties}
       onClick={() => select(block.id)}
       {...rest}
     >
       <button type="button" className="drag-handle" aria-label={`Reorder ${meta.label}`} {...handleProps}>
         <Icon name="grip" size={16} />
       </button>
-      <span className="icon" aria-hidden>
-        <Icon name={meta.icon} />
+      <span className="tile-icon" aria-hidden>
+        <Icon name={meta.icon} size={16} />
       </span>
       <div className="meta">
         <strong>{meta.label}</strong>
@@ -51,16 +53,16 @@ export function BlockRow({ block, handleProps, rowRef, className = '', ...rest }
         <button
           type="button"
           className="btn ghost icon sm"
-          title={block.hidden ? 'Show block' : 'Hide block'}
+          data-tip={block.hidden ? 'Show' : 'Hide'}
           aria-label={block.hidden ? 'Show block' : 'Hide block'}
           onClick={() => updateBlock(block.id, { hidden: !block.hidden })}
         >
           <Icon name={block.hidden ? 'eyeOff' : 'eye'} size={16} />
         </button>
-        <button type="button" className="btn ghost icon sm" title="Duplicate" aria-label="Duplicate block" onClick={() => duplicateBlock(block.id)}>
+        <button type="button" className="btn ghost icon sm" data-tip="Duplicate" aria-label="Duplicate block" onClick={() => duplicateBlock(block.id)}>
           <Icon name="copy" size={16} />
         </button>
-        <button type="button" className="btn ghost icon sm danger" title="Remove" aria-label="Remove block" onClick={() => removeBlock(block.id)}>
+        <button type="button" className="btn ghost icon sm danger" data-tip="Remove" aria-label="Remove block" onClick={() => removeBlock(block.id)}>
           <Icon name="trash" size={16} />
         </button>
       </div>
@@ -68,11 +70,12 @@ export function BlockRow({ block, handleProps, rowRef, className = '', ...rest }
   );
 }
 
-export function BlockListItem({ block, insertBefore }: { block: Block; insertBefore: boolean }) {
+export function BlockListItem({ block, index, insertBefore }: { block: Block; index: number; insertBefore: boolean }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: block.id });
   return (
     <BlockRow
       block={block}
+      index={index}
       rowRef={setNodeRef}
       className={`${isDragging ? 'dragging' : ''}${insertBefore ? ' insert-before' : ''}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}

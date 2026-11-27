@@ -13,6 +13,8 @@ import {
 } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useState } from 'react';
+import { SectionHeader } from '../common/SectionHeader';
+import { EmptyIllustration } from '../fx/EmptyIllustration';
 import { getBlockMeta } from '../../core/blocks/definitions';
 import type { BlockType } from '../../core/types';
 import { useDoc, useEditor } from '../../state/store';
@@ -30,6 +32,7 @@ export function BlocksTab() {
   const moveBlock = useEditor((s) => s.moveBlock);
   const [active, setActive] = useState<ActiveDrag>(null);
   const [overId, setOverId] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -74,25 +77,31 @@ export function BlocksTab() {
       }}
     >
       <div className="section">
-        <div className="row between">
-          <h3 className="section-title">Your README · {doc.blocks.length} blocks</h3>
-        </div>
+        <SectionHeader icon="file" title="Your README" count={doc.blocks.length} tip={'Drag the grip to reorder\nClick a block to edit it'} />
         <SortableContext items={doc.blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
           <BlockList insertBefore={active?.kind === 'library' ? overId : null} dragging={active !== null} />
         </SortableContext>
       </div>
       <div className="section">
-        <h3 className="section-title">Block library</h3>
-        <p className="faint" style={{ margin: '0 0 10px', fontSize: 12 }}>
-          Click to add after the selected block, or drag into the list.
-        </p>
-        <BlockLibrary />
+        <SectionHeader icon="blocks" title="Library" tip={'Click to add after the selected block\nor drag a tile into the list'} />
+        <label className="search-box">
+          <Icon name="search" size={15} />
+          <input value={query} placeholder="Find a block…" aria-label="Search blocks" onChange={(e) => setQuery(e.target.value)} />
+          {query && (
+            <button type="button" aria-label="Clear search" onClick={() => setQuery('')}>
+              <Icon name="close" size={13} />
+            </button>
+          )}
+        </label>
+        <BlockLibrary query={query} />
       </div>
       <DragOverlay dropAnimation={null}>
         {active?.kind === 'library' ? (
-          <div className="library-item drag-overlay">
-            <Icon name={getBlockMeta(active.type).icon} />
-            <span>{getBlockMeta(active.type).label}</span>
+          <div className={`library-item drag-overlay cat-${getBlockMeta(active.type).category}`}>
+            <span className="tile-icon">
+              <Icon name={getBlockMeta(active.type).icon} size={18} />
+            </span>
+            <span className="tile-label">{getBlockMeta(active.type).label}</span>
           </div>
         ) : activeBlock ? (
           <BlockRow block={activeBlock} className="drag-overlay" />
@@ -107,11 +116,16 @@ function BlockList({ insertBefore, dragging }: { insertBefore: string | null; dr
   const { setNodeRef, isOver } = useDroppable({ id: LIST_END_ID });
   return (
     <div className={`block-list${dragging && insertBefore === LIST_END_ID && isOver ? ' drop-target' : ''}`}>
-      {doc.blocks.map((block) => (
-        <BlockListItem key={block.id} block={block} insertBefore={insertBefore === block.id} />
+      {doc.blocks.map((block, i) => (
+        <BlockListItem key={block.id} block={block} index={i} insertBefore={insertBefore === block.id} />
       ))}
       <div ref={setNodeRef} className={doc.blocks.length ? '' : 'empty'} style={doc.blocks.length ? { minHeight: 18 } : undefined}>
-        {doc.blocks.length ? null : 'Drop blocks here or pick a template'}
+        {doc.blocks.length ? null : (
+          <>
+            <EmptyIllustration />
+            <span>Drop blocks here or pick a template</span>
+          </>
+        )}
       </div>
     </div>
   );
