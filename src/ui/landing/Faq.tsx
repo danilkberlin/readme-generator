@@ -17,7 +17,7 @@ export function Faq({ hasWork }: { hasWork: boolean }) {
   return (
     <>
       <section id="faq" className="land-section">
-        <SectionTitle icon="info" kicker="FAQ" title="Good questions" />
+        <SectionTitle index={4} icon="info" kicker="FAQ" title={<>Good <em>questions</em></>} />
         <div className="faq">
           {FAQ.map(([q, a], i) => (
             <details key={q} className="faq-item reveal" style={{ '--i': i } as React.CSSProperties}>

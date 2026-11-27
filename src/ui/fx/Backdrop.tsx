@@ -29,7 +29,7 @@ export function Backdrop({ brand = false }: { brand?: boolean }) {
   return (
     <div className={`backdrop ${brand ? 'backdrop-brand' : 'backdrop-editor'}`} aria-hidden>
       <div className="rays" />
-      <RetroSun id={brand ? 'bs' : 'es'} />
+      {!brand && <RetroSun id="es" />}
       {brand && <RetroWaves />}
       <div className="halftone" />
       <div className="spotlight" ref={spot} />
@@ -39,8 +39,11 @@ export function Backdrop({ brand = false }: { brand?: boolean }) {
 }
 
 /** Striped sun: the lower half is cut by bands that thicken towards the horizon and gently rise and fall. */
-export function RetroSun({ id, className = 'retro-sun' }: { id: string; className?: string }) {
-  const bands = Array.from({ length: 9 }, (_, i) => ({ y: 101 + i * 10.6, h: 1.2 + i * 0.95 }));
+export function RetroSun({ id, className = 'retro-sun', from = 101 }: { id: string; className?: string; from?: number }) {
+  // Bands run from `from` down to the bottom of the disc, thickening as they go.
+  const count = 9;
+  const step = (190 - from) / count;
+  const bands = Array.from({ length: count }, (_, i) => ({ y: from + i * step, h: 1.2 + i * (step * 0.09) }));
   return (
     <svg className={className} viewBox="0 0 200 200" aria-hidden>
       <defs>
@@ -56,7 +59,7 @@ export function RetroSun({ id, className = 'retro-sun' }: { id: string; classNam
               <rect key={b.y} x="0" y={b.y} width="200" height={b.h} />
             ))}
           </g>
-          <rect y="0" width="200" height="96" fill="#fff" />
+          <rect y="0" width="200" height={from - 5} fill="#fff" />
         </mask>
       </defs>
       <circle cx="100" cy="100" r="92" fill={`url(#${id}-fill)`} mask={`url(#${id}-mask)`} />

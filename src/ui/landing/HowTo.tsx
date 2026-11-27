@@ -140,7 +140,7 @@ const SHORTCUTS: [string[], string][] = [
 export function HowTo() {
   return (
     <section id="how" className="land-section">
-      <SectionTitle icon="sliders" kicker="How it works" title="From zero to a living profile in five steps">
+      <SectionTitle index={3} icon="sliders" kicker="How it works" title={<>From zero to a <em>living profile</em> in five steps</>}>
         Everything happens in your browser. GitHub Actions takes over afterwards to keep it fresh.
       </SectionTitle>
       <ol className="steps">

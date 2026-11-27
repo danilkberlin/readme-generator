@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { generate } from '../../core/render/generate';
 import { sampleLiveData } from '../../core/sample';
 import { TEMPLATES } from '../../core/templates';
+import { getPalettePreset } from '../../core/themes';
 import type { ReadmeDoc } from '../../core/types';
 
 /** Object URLs for the assets a document generates (revoked on unmount). */
@@ -20,11 +21,12 @@ export function useAssetUrls(doc: ReadmeDoc, username = 'octocat') {
   return urls;
 }
 
-/** The "Animated showcase" template rendered with sample data, always dark. */
+/** The "Animated showcase" template rendered with sample data in the vintage palette, always dark. */
 export function useShowcase() {
   const doc = useMemo(() => {
     const d = TEMPLATES.find((t) => t.id === 'animated')!.build('octocat');
-    d.style = { ...d.style, themeMode: 'dark', seasonal: false };
+    const vintage = getPalettePreset('vintage');
+    d.style = { ...d.style, themeMode: 'dark', seasonal: false, palettes: { light: { ...vintage.light }, dark: { ...vintage.dark } } };
     return d;
   }, []);
   const { map } = useAssetUrls(doc);
