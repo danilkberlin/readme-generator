@@ -2,12 +2,14 @@ import { navigate } from '../../state/route';
 import { KEYS, storage } from '../../state/storage';
 import { Backdrop } from '../fx/Backdrop';
 import { Logo } from '../fx/Logo';
+import { ThemeToggle } from '../common/ThemeToggle';
 import { Icon } from '../icons/Icon';
 import { Hero } from './Hero';
 import { useReveal } from './useReveal';
 import { Faq } from './Faq';
 import { Gallery } from './Gallery';
 import { HowTo } from './HowTo';
+import { Marquee } from './Marquee';
 import { Why } from './Why';
 
 const NAV = [
@@ -42,6 +44,7 @@ export function Landing() {
             </button>
           ))}
         </div>
+        <ThemeToggle />
         <button type="button" className="btn primary" onClick={() => navigate('editor')}>
           <Icon name="rocket" size={16} /> {hasWork ? 'Continue editing' : 'Open editor'}
         </button>
@@ -49,6 +52,7 @@ export function Landing() {
 
       <main className="land-main">
         <Hero hasWork={hasWork} />
+        <Marquee />
         <Why />
         <Gallery />
         <HowTo />
