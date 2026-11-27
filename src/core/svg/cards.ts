@@ -216,6 +216,17 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 export function heatmapSvg(title: string, data: Contributions, style: CardStyle): string {
   const { palette } = style;
+  if (data.weeks.length === 0) {
+    const label = title || 'Contribution graph';
+    return frame({
+      width: 800,
+      height: 120,
+      style,
+      title: label,
+      label,
+      body: `<text x="25" y="78" class="muted" style="font-size:14px">Add a GitHub token to load your contribution calendar (GraphQL API).</text>`,
+    });
+  }
   const cell = 11;
   const gap = 3;
   const left = 40;
