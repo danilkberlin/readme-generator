@@ -324,8 +324,8 @@ export async function fetchGitHub(username: string, token: string | undefined, c
 }
 
 /** Login of the token owner (used for commits and to warn about mismatches). */
-export async function fetchViewer(token: string, ctx: FetchContext): Promise<{ login: string; scopes: string[] }> {
-  const res = await (ctx.fetchImpl ?? fetch)(`${GITHUB_API}/user`, { headers: headers(token) });
+export async function fetchViewer(token: string, fetchImpl: typeof fetch = fetch): Promise<{ login: string; scopes: string[] }> {
+  const res = await fetchImpl(`${GITHUB_API}/user`, { headers: headers(token) });
   if (res.status === 401) throw new Error('Unauthorized — check the token');
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const body = (await res.json()) as { login: string };

@@ -1,6 +1,7 @@
 import { useEditor } from '../state/store';
 import { BlockSettings } from './blocks/BlockSettings';
 import { Toast } from './common/Toast';
+import { ExportDialog } from './export/ExportDialog';
 import { useShortcuts } from './common/useShortcuts';
 import { LeftPanel } from './LeftPanel';
 import { PreviewPane } from './preview/PreviewPane';
@@ -19,6 +20,7 @@ export function App() {
         <main className="center">{mode === 'raw' ? <RawEditor /> : <PreviewPane />}</main>
         {selectedId && mode === 'visual' && <BlockSettings />}
       </div>
+      <ExportDialog />
       <Toast />
     </div>
   );

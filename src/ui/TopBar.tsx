@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLive } from '../state/live';
+import { useExport } from './export/exportState';
 import { enterRaw, exitRaw } from '../state/raw';
 import { useDoc, useEditor } from '../state/store';
 
@@ -49,6 +50,9 @@ export function TopBar() {
       </div>
       <span className="grow" />
       <LivePill />
+      <button type="button" className="btn primary" onClick={() => useExport.getState().set({ open: true })}>
+        Export & publish
+      </button>
     </header>
   );
 }
