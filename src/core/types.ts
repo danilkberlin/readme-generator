@@ -23,7 +23,8 @@ export type BlockType =
   | 'rhythm'
   | 'trophies'
   | 'level'
-  | 'activity';
+  | 'activity'
+  | 'skills';
 
 export type Align = 'left' | 'center' | 'right';
 export type Size = 'sm' | 'md' | 'lg';

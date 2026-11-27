@@ -168,6 +168,43 @@ export const BLOCKS: BlockMeta[] = [
     ],
   },
   {
+    type: 'skills',
+    label: 'Skills radar',
+    icon: '🕸️',
+    description: 'Radar chart of your skill levels',
+    category: 'Intro',
+    card: true,
+    sizable: true,
+    size: 'lg',
+    defaults: () => ({
+      title: '',
+      cardTitle: 'Skill radar',
+      skills: [
+        { name: 'Frontend', level: 92 },
+        { name: 'Backend', level: 80 },
+        { name: 'DevOps', level: 65 },
+        { name: 'Design', level: 55 },
+        { name: 'Data', level: 60 },
+        { name: 'Mobile', level: 45 },
+      ],
+    }),
+    fields: [
+      titleField,
+      { kind: 'text', key: 'cardTitle', label: 'Card title' },
+      {
+        kind: 'list',
+        key: 'skills',
+        label: 'Skills',
+        itemLabel: 'skill',
+        newItem: () => ({ name: 'New skill', level: 50 }),
+        itemFields: [
+          { kind: 'text', key: 'name', label: 'Name' },
+          { kind: 'number', key: 'level', label: 'Level (0–100)', min: 0, max: 100 },
+        ],
+      },
+    ],
+  },
+  {
     type: 'techStack',
     label: 'Tech stack',
     icon: '🛠️',

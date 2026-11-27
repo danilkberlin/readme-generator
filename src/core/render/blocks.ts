@@ -22,6 +22,7 @@ import { marqueeSvg, techGridSvg } from '../svg/showcase';
 import { activitySvg } from '../svg/activity';
 import { carouselSvg } from '../svg/carousel';
 import { donutSvg, orbitSvg } from '../svg/languages';
+import { radarSvg } from '../svg/radar';
 import { parseScript, postRowSvg, terminalSvg, type TermLine } from '../svg/terminal';
 import { fillPlaceholders, stripMarkdown } from './placeholders';
 import { getTech, SOCIALS, socialUrl } from './catalog';
@@ -581,6 +582,17 @@ const activity: Renderer = (block, ctx) => {
   );
 };
 
+const skills: Renderer = (block, ctx) => {
+  const items = list<{ name?: string; level?: number }>(block.props.skills)
+    .filter((s) => str(s.name).trim())
+    .map((s) => ({ name: str(s.name), level: num(s.level, 50) }));
+  if (items.length < 3) return emptyState(block, ctx, 'Add at least three skills in the block settings.');
+  return joinBlocks(
+    sectionTitle(block, ctx),
+    svgAsset(ctx, { name: assetName(block, 'skills'), alt: items.map((s) => `${s.name} ${s.level}`).join(', '), width: sizeWidth(block.size, 860), render: (style) => radarSvg(str(block.props.cardTitle, 'Skill radar'), items, style) }),
+  );
+};
+
 export const RENDERERS: Record<BlockType, Renderer> = {
   header,
   about,
@@ -605,4 +617,5 @@ export const RENDERERS: Record<BlockType, Renderer> = {
   trophies: trophiesBlock,
   level: levelBlock,
   activity,
+  skills,
 };
