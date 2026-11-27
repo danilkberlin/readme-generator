@@ -4,6 +4,8 @@ import { Backdrop } from '../fx/Backdrop';
 import { Logo } from '../fx/Logo';
 import { Icon } from '../icons/Icon';
 import { Hero } from './Hero';
+import { useReveal } from './useReveal';
+import { Why } from './Why';
 
 const NAV = [
   { href: '#why', label: 'Why it’s different' },
@@ -18,6 +20,7 @@ export function scrollToSection(id: string) {
 
 export function Landing() {
   const hasWork = storage.get(KEYS.doc) !== null;
+  useReveal();
   return (
     <div className="landing">
       <Backdrop brand />
@@ -43,6 +46,7 @@ export function Landing() {
 
       <main className="land-main">
         <Hero hasWork={hasWork} />
+        <Why />
       </main>
     </div>
   );
