@@ -69,7 +69,7 @@ const STEPS: { icon: IconName; title: string; text: ReactNode; mock: ReactNode }
     mock: (
       <Mock>
         <span className="mock-orbs">
-          {['#8b6cff', '#f472b6', '#0d1117', '#e6edf3'].map((c) => (
+          {['#f0641e', '#eba535', '#1f150e', '#f6ead6'].map((c) => (
             <i key={c} style={{ background: c }} />
           ))}
         </span>
