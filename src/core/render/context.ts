@@ -18,6 +18,8 @@ export interface RenderContext {
   displayName: string;
   live: LiveData;
   assets: Asset[];
+  /** Build time — drives dates, seasonal effects and daily rotating content. */
+  now: Date;
 }
 
 /** Theme variants to emit: `auto` produces both, wrapped in <picture>. */

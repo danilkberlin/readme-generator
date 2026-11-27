@@ -42,8 +42,13 @@ function columns(left: string[], right: string[]): string {
 }
 
 /** Turns the document into README Markdown plus the SVG assets it references. */
-export function generate(doc: ReadmeDoc, live: LiveData): GenerateResult {
+export interface GenerateOptions {
+  now?: Date;
+}
+
+export function generate(doc: ReadmeDoc, live: LiveData, opts: GenerateOptions = {}): GenerateResult {
   const ctx: RenderContext = {
+    now: opts.now ?? new Date(),
     doc,
     style: doc.style,
     username: doc.username || live.profile?.login || PLACEHOLDER_USERNAME,

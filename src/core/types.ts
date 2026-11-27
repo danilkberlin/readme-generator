@@ -16,7 +16,8 @@ export type BlockType =
   | 'nowPlaying'
   | 'customApi'
   | 'markdown'
-  | 'divider';
+  | 'divider'
+  | 'terminal';
 
 export type Align = 'left' | 'center' | 'right';
 export type Size = 'sm' | 'md' | 'lg';

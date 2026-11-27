@@ -15,6 +15,8 @@ import {
 } from '../svg/cards';
 import type { Block, BlockType, GitHubStats, LanguageStat, RepoInfo } from '../types';
 import { headingSvg } from '../svg/heading';
+import { parseScript, postRowSvg, terminalSvg, type TermLine } from '../svg/terminal';
+import { fillPlaceholders, stripMarkdown } from './placeholders';
 import { getTech, SOCIALS, socialUrl } from './catalog';
 import {
   assetName,
@@ -35,6 +37,23 @@ import { renderTemplate } from './template';
 type Renderer = (block: Block, ctx: RenderContext) => string;
 
 /** Section title: Markdown heading, or an animated heading image in image-only mode. */
+const imageMode = (ctx: RenderContext) => ctx.style.textMode === 'images';
+
+/** Editor hint for unconfigured blocks; hidden in image-only mode (no static text). */
+const hint = (ctx: RenderContext, text: string) => (imageMode(ctx) ? '' : `_${text}_`);
+/** Unconfigured block: hint in Markdown mode, nothing at all in image-only mode. */
+const emptyState = (block: Block, ctx: RenderContext, text: string) => (imageMode(ctx) ? '' : joinBlocks(sectionTitle(block, ctx), hint(ctx, text)));
+
+/** Terminal card image used by the Terminal block and by text blocks in image-only mode. */
+function terminalImage(block: Block, ctx: RenderContext, kind: string, title: string, lines: TermLine[], loop = true): string {
+  return svgAsset(ctx, {
+    name: assetName(block, kind),
+    alt: lines.map((l) => l.text).join(' · ').slice(0, 120) || title,
+    width: sizeWidth(block.size, 760),
+    render: (style) => terminalSvg({ title, lines, loop }, style),
+  });
+}
+
 function sectionTitle(block: Block, ctx?: RenderContext): string {
   const title = str(block.props.title).trim();
   if (!title) return '';
@@ -60,7 +79,7 @@ const header: Renderer = (block, ctx) => {
       ? img({ src: ctx.live.profile.avatarUrl, alt: name, width: block.size === 'sm' ? 80 : block.size === 'lg' ? 140 : 110 })
       : '';
 
-  if (variant === 'text') {
+  if (variant === 'text' && !imageMode(ctx)) {
     const level = block.size === 'sm' ? 3 : block.size === 'md' ? 2 : 1;
     return joinBlocks(avatar, heading(`${greeting} ${name}`.trim(), level), subtitle && `**${subtitle}**`);
   }
@@ -74,10 +93,10 @@ const header: Renderer = (block, ctx) => {
       alt: 'Typing SVG',
       src: (palette) => svc.typingSvgUrl(lines.length ? lines : [subtitle || 'Hello world'], palette, block.align === 'center'),
     });
-    return joinBlocks(avatar, heading(`${greeting} ${name}`.trim(), 1), typing);
+    return joinBlocks(avatar, imageMode(ctx) ? '' : heading(`${greeting} ${name}`.trim(), 1), typing);
   }
 
-  const shape = str(p.bannerShape, 'wave') as 'wave' | 'gradient' | 'minimal';
+  const shape = (variant === 'text' ? 'minimal' : str(p.bannerShape, 'wave')) as 'wave' | 'gradient' | 'minimal';
   const banner = card(ctx, {
     name: assetName(block, 'banner'),
     alt: `${greeting} ${name}`.trim(),
@@ -95,13 +114,27 @@ const about: Renderer = (block, ctx) => {
     .filter((i) => str(i.text).trim())
     .map((i) => `- ${str(i.emoji) ? `${str(i.emoji)} ` : ''}${str(i.text)}`)
     .join('\n');
+  if (imageMode(ctx)) {
+    const lines: TermLine[] = [{ kind: 'cmd', text: 'cat about.md' }];
+    if (bio) lines.push({ kind: 'out', text: stripMarkdown(bio) });
+    for (const i of list<{ emoji?: string; text?: string }>(p.items)) {
+      if (str(i.text).trim()) lines.push({ kind: 'out', text: `${str(i.emoji)} ${stripMarkdown(str(i.text))}`.trim() });
+    }
+    return joinBlocks(sectionTitle(block, ctx), terminalImage(block, ctx, 'about', `~/${ctx.username}/about.md`, lines));
+  }
   return joinBlocks(sectionTitle(block, ctx), bio, items);
+};
+
+const terminal: Renderer = (block, ctx) => {
+  const p = block.props;
+  const lines = parseScript(fillPlaceholders(str(p.script), ctx)).filter((l, i, all) => l.text.trim() || i < all.length - 1);
+  return joinBlocks(sectionTitle(block, ctx), terminalImage(block, ctx, 'terminal', fillPlaceholders(str(p.windowTitle, '~ — zsh'), ctx), lines, bool(p.loop, true)));
 };
 
 const techStack: Renderer = (block, ctx) => {
   const p = block.props;
   const ids = list<string>(p.items).filter((x) => typeof x === 'string');
-  if (!ids.length) return joinBlocks(sectionTitle(block, ctx), '_Add technologies in the block settings._');
+  if (!ids.length) return emptyState(block, ctx, 'Add technologies in the block settings.');
   if (str(p.display) === 'icons') {
     const icons = ids.map((id) => getTech(id).icon).filter((x): x is string => !!x);
     const perLine = num(p.perLine, 8);
@@ -232,8 +265,8 @@ function resolveRepos(block: Block, ctx: RenderContext): { repo: RepoInfo; descr
 
 const projects: Renderer = (block, ctx) => {
   const repos = resolveRepos(block, ctx);
-  const display = str(block.props.display, 'cards');
-  if (!repos.length) return joinBlocks(sectionTitle(block, ctx), '_No repositories yet — load live data or pick repositories manually._');
+  const display = imageMode(ctx) && ['list', 'table'].includes(str(block.props.display)) ? 'cards' : str(block.props.display, 'cards');
+  if (!repos.length) return emptyState(block, ctx, 'No repositories yet — load live data or pick repositories manually.');
   if (display === 'list') {
     const items = repos
       .map(({ repo, description }) => `- [**${escapeMdLabel(repo.name)}**](${repo.url})${description ? ` — ${description}` : ''}${repo.stars ? ` ⭐ ${repo.stars}` : ''}`)
@@ -264,12 +297,12 @@ const projects: Renderer = (block, ctx) => {
 
 const socials: Renderer = (block, ctx) => {
   const p = block.props;
-  const display = str(p.display, 'badges');
+  const display = imageMode(ctx) && str(p.display) === 'links' ? 'badges' : str(p.display, 'badges');
   const links = list<{ network?: string; value?: string }>(p.links)
     .map((l) => ({ network: str(l.network, 'website'), value: str(l.value).trim() }))
     .map((l) => ({ ...l, value: l.value || (l.network === 'github' ? ctx.username : '') }))
     .filter((l) => l.value);
-  if (!links.length) return joinBlocks(sectionTitle(block, ctx), '_Add your profiles in the block settings._');
+  if (!links.length) return emptyState(block, ctx, 'Add your profiles in the block settings.');
   const items = links.map((l) => {
     const net = SOCIALS[l.network] ?? SOCIALS.website;
     const url = socialUrl(l.network, l.value);
@@ -285,8 +318,20 @@ const socials: Renderer = (block, ctx) => {
 const latestPosts: Renderer = (block, ctx) => {
   const p = block.props;
   const posts = (ctx.live.posts[block.id] ?? (ctx.live.source === 'sample' ? samplePosts() : [])).slice(0, num(p.count, 5));
-  if (!posts.length) return joinBlocks(sectionTitle(block, ctx), '_No posts found yet._');
+  if (!posts.length) return emptyState(block, ctx, 'No posts found yet.');
   const showDate = bool(p.showDate, true);
+  if (imageMode(ctx)) {
+    const rows = posts.map((post, i) =>
+      svgAsset(ctx, {
+        name: assetName(block, `post-${i + 1}`),
+        alt: post.title,
+        width: '100%',
+        href: post.url,
+        render: (style) => postRowSvg({ ...post, date: showDate ? post.date : '' }, i, style),
+      }),
+    );
+    return joinBlocks(sectionTitle(block, ctx), rows.join('\n'));
+  }
   const items = posts
     .map((post) => {
       const date = showDate && post.date ? ` <sub>${escapeHtml(post.date.slice(0, 10))}</sub>` : '';
@@ -325,7 +370,7 @@ const quote: Renderer = (block, ctx) => {
   if (variant === 'random') {
     return themedImage(ctx, { alt: 'Random dev quote', width: sizeWidth(block.size, 600), src: (_, v) => svc.randomQuoteUrl(v === 'dark') });
   }
-  if (variant === 'blockquote' || ctx.style.cardMode === 'service') {
+  if (!imageMode(ctx) && (variant === 'blockquote' || ctx.style.cardMode === 'service')) {
     const body = text.split('\n').map((line) => `> ${line}`).join('\n');
     return `${body}${author ? `\n>\n> — **${author}**` : ''}`;
   }
@@ -359,7 +404,7 @@ const nowPlaying: Renderer = (block, ctx) => {
   const href = str(p.link) || undefined;
   if (str(p.provider) === 'spotify') {
     const src = str(p.spotifyImageUrl).trim();
-    return joinBlocks(sectionTitle(block, ctx), src ? link(href, img({ src, alt: 'Spotify now playing', width: sizeWidth(block.size, 400) })) : '_Set a Spotify card image URL in the block settings._');
+    return joinBlocks(sectionTitle(block, ctx), src ? link(href, img({ src, alt: 'Spotify now playing', width: sizeWidth(block.size, 400) })) : hint(ctx, 'Set a Spotify card image URL in the block settings.'));
   }
   const track = ctx.live.nowPlaying[block.id] ?? sampleNowPlaying();
   const lastfmUrl = href ?? (str(p.lastfmUser) ? `https://www.last.fm/user/${str(p.lastfmUser)}` : track.url);
@@ -373,14 +418,25 @@ const nowPlaying: Renderer = (block, ctx) => {
 const customApi: Renderer = (block, ctx) => {
   const p = block.props;
   const url = str(p.url).trim();
-  if (!url) return joinBlocks(sectionTitle(block, ctx), '_Set a JSON URL in the block settings._');
+  if (!url) return emptyState(block, ctx, 'Set a JSON URL in the block settings.');
   if (str(p.mode) === 'live-badge') {
     const palette = ctx.style.palettes[ctx.style.themeMode === 'dark' ? 'dark' : 'light'];
     return joinBlocks(sectionTitle(block, ctx), img({ src: svc.shieldsDynamicJson(url, str(p.badgeQuery, '$'), str(p.badgeLabel), palette.primary, ctx.style.badgeStyle), alt: str(p.badgeLabel, 'value') }));
   }
   const template = str(p.template) || '{{.}}';
   const data = ctx.live.custom[block.id];
-  return joinBlocks(sectionTitle(block, ctx), data === undefined ? '_Data will appear here once the API is fetched._' : renderTemplate(template, data));
+  const text = data === undefined ? 'Data will appear here once the API is fetched.' : renderTemplate(template, data);
+  if (imageMode(ctx)) {
+    let host = url;
+    try {
+      host = new URL(url).host;
+    } catch {
+      /* keep raw */
+    }
+    const lines: TermLine[] = [{ kind: 'cmd', text: `curl -s ${host}` }, ...text.split('\n').map((t): TermLine => ({ kind: 'out', text: stripMarkdown(t) }))];
+    return joinBlocks(sectionTitle(block, ctx), terminalImage(block, ctx, 'api', host, lines));
+  }
+  return joinBlocks(sectionTitle(block, ctx), data === undefined ? hint(ctx, 'Data will appear here once the API is fetched.') : text);
 };
 
 const markdown: Renderer = (block) => str(block.props.content);
@@ -409,4 +465,5 @@ export const RENDERERS: Record<BlockType, Renderer> = {
   customApi,
   markdown,
   divider,
+  terminal,
 };
