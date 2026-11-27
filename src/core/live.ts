@@ -46,7 +46,8 @@ export function iconSlugs(doc: ReadmeDoc): string[] {
         .filter((b) => b.props.display === 'pills')
         .flatMap((b) => (Array.isArray(b.props.links) ? (b.props.links as { network?: string }[]) : []))
         .map((l) => SOCIALS[l.network ?? '']?.logo)
-        .filter((logo): logo is string => !!logo && logo !== 'googlechrome' && logo !== 'gmail'),
+        // These networks use drawn fallback glyphs (not in simple-icons).
+        .filter((logo): logo is string => !!logo && !['googlechrome', 'gmail', 'linkedin'].includes(logo)),
     );
 }
 
