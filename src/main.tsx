@@ -8,6 +8,7 @@ import './styles/panels.css';
 import './styles/stage.css';
 import './styles/forms.css';
 import './styles/appearance.css';
+import './styles/data.css';
 import { App } from './ui/App';
 
 createRoot(document.getElementById('root')!).render(
