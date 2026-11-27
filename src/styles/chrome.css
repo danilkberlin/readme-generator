@@ -287,7 +287,11 @@ kbd {
   left: 50%;
   top: calc(100% + 8px);
   transform: translate(-50%, -4px) scale(0.96);
-  white-space: pre;
+  white-space: pre-line;
+  width: max-content;
+  max-width: 260px;
+  text-align: left;
+  line-height: 1.4;
   padding: 5px 9px;
   border-radius: 8px;
   font: 600 11.5px var(--font);
