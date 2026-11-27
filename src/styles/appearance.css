@@ -1,0 +1,566 @@
+/* =====================================================================
+   Style panel: theme thumbnails, controls, palette, avatar, contrast
+   ===================================================================== */
+
+.theme-grid {
+  gap: 8px;
+}
+
+.theme-card {
+  position: relative;
+  padding: 6px 6px 8px;
+  border-radius: 12px;
+  background: var(--bg-elev-2);
+  border-color: var(--border);
+  font-weight: 600;
+  animation: tile-in 0.45s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+  transition:
+    transform 0.3s var(--ease-spring),
+    border-color 0.2s,
+    box-shadow 0.25s;
+}
+
+.theme-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.8);
+}
+
+.theme-card.active {
+  border-color: transparent;
+  box-shadow: 0 12px 30px -16px color-mix(in srgb, var(--glow-1) 90%, transparent);
+}
+
+.theme-thumb {
+  display: block;
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.thumb-wave {
+  transition: transform 0.6s var(--ease-out);
+}
+
+.theme-card:hover .thumb-wave {
+  transform: translateX(-6px) scaleX(1.12);
+}
+
+.thumb-ring {
+  transition: stroke-dasharray 0.6s var(--ease-out);
+}
+
+.theme-card:hover .thumb-ring {
+  stroke-dasharray: 60 63;
+}
+
+.thumb-bar {
+  transition: width 0.6s var(--ease-out);
+}
+
+.theme-card:hover .thumb-bar {
+  width: 24px;
+}
+
+.theme-check {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--grad);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--glow-1) 70%, transparent);
+  animation: chip-pop 0.4s var(--ease-spring);
+}
+
+.control-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.control.wide {
+  grid-column: span 2;
+}
+
+.control-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.effect-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.effect-chip {
+  position: relative;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev-2);
+  font-weight: 800;
+  font-size: 12.5px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.effect-chip[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--glow-1) 60%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--glow-1) 16%, transparent);
+}
+
+.fx-gradient span {
+  background: linear-gradient(90deg, var(--glow-1), var(--glow-2), var(--glow-1));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer-text 3s linear infinite;
+}
+
+.fx-glitch span {
+  position: relative;
+  display: inline-block;
+}
+
+.fx-glitch span::before,
+.fx-glitch span::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+}
+
+.fx-glitch span::before {
+  color: var(--glow-2);
+  animation: fx-g1 2.2s steps(1) infinite;
+}
+
+.fx-glitch span::after {
+  color: var(--glow-1);
+  animation: fx-g2 2.6s steps(1) infinite;
+}
+
+@keyframes fx-g1 {
+  0%,
+  80%,
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+  84% {
+    transform: translate(-2px, 1px);
+    opacity: 0.9;
+  }
+  88% {
+    transform: translate(2px, -1px);
+    opacity: 0.9;
+  }
+}
+
+@keyframes fx-g2 {
+  0%,
+  70%,
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+  74% {
+    transform: translate(2px, 1px);
+    opacity: 0.9;
+  }
+  78% {
+    transform: translate(-2px, 0);
+    opacity: 0.9;
+  }
+}
+
+.fx-neon span {
+  color: color-mix(in srgb, var(--glow-1) 50%, #fff);
+  text-shadow:
+    0 0 6px var(--glow-1),
+    0 0 14px var(--glow-1);
+  animation: fx-flicker 3.5s linear infinite;
+}
+
+@keyframes fx-flicker {
+  0%,
+  19%,
+  23%,
+  60%,
+  100% {
+    opacity: 1;
+  }
+  21%,
+  62% {
+    opacity: 0.4;
+  }
+}
+
+.fx-typewriter span {
+  font-family: var(--mono);
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid var(--glow-1);
+  animation:
+    fx-type 3s steps(10) infinite,
+    fx-caret 0.8s step-end infinite;
+}
+
+@keyframes fx-type {
+  0% {
+    max-width: 0;
+  }
+  50%,
+  100% {
+    max-width: 10ch;
+  }
+}
+
+@keyframes fx-caret {
+  50% {
+    border-color: transparent;
+  }
+}
+
+.fx-wave span {
+  display: inline-block;
+  animation: fx-wave 1.6s ease-in-out infinite;
+}
+
+@keyframes fx-wave {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.toggle-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.toggle-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  gap: 6px 8px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.toggle-card:has(input:checked) {
+  border-color: color-mix(in srgb, var(--glow-1) 45%, transparent);
+  background: color-mix(in srgb, var(--glow-1) 9%, var(--bg-elev-2));
+}
+
+.toggle-card:has(input:checked) > .ico {
+  color: var(--accent-strong);
+}
+
+.toggle-card input {
+  grid-column: span 2;
+  appearance: none;
+  width: 38px;
+  height: 22px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.toggle-card input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.4s var(--ease-spring);
+}
+
+.toggle-card input:checked {
+  background: var(--grad);
+}
+
+.toggle-card input:checked::after {
+  transform: translateX(16px);
+}
+
+.radius-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.radius-demo {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 2px solid var(--accent-strong);
+  background: var(--accent-soft);
+  transition: border-radius 0.3s var(--ease-spring);
+}
+
+.radius-value {
+  font: 700 12px var(--mono);
+  min-width: 36px;
+  text-align: right;
+}
+
+.badge-option {
+  border-radius: 10px;
+  background: var(--bg-elev-2);
+  border-color: var(--border);
+  transition:
+    transform 0.25s var(--ease-spring),
+    border-color 0.2s;
+}
+
+.badge-option:hover {
+  transform: translateY(-2px);
+}
+
+/* ---------------------------------------------------------------- palette */
+
+.palette-strip {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  margin: 4px 0 12px;
+}
+
+.palette-orb {
+  width: 46px;
+  height: 46px;
+  margin: 0 -6px;
+  border-radius: 50%;
+  border: 3px solid var(--bg-solid);
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.7);
+  animation: orb-in 0.55s var(--ease-spring) both;
+  animation-delay: calc(var(--i) * 70ms);
+  transition: transform 0.3s var(--ease-spring);
+}
+
+.palette-orb:hover {
+  transform: translateY(-5px) scale(1.08);
+  z-index: 1;
+}
+
+@keyframes orb-in {
+  from {
+    transform: translateY(14px) scale(0.4);
+    opacity: 0;
+  }
+}
+
+.palette-presets {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.palette-preset {
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  transition:
+    transform 0.25s var(--ease-spring),
+    border-color 0.2s;
+}
+
+.palette-preset:hover {
+  transform: translateY(-2px);
+}
+
+.preset-bar {
+  display: block;
+  width: 100%;
+  height: 14px;
+}
+
+.preset-bg {
+  display: block;
+  width: 100%;
+  padding: 3px 0;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- avatar */
+
+.avatar-extract {
+  gap: 14px;
+}
+
+.avatar-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--text-faint);
+  background: var(--bg-elev-2);
+}
+
+.avatar-orb img {
+  border-radius: 50%;
+}
+
+.avatar-ring {
+  position: absolute;
+  inset: -4px;
+  width: 72px;
+  height: 72px;
+  opacity: 0.45;
+  animation: ico-spin 6s linear infinite;
+}
+
+.scanning .avatar-ring {
+  opacity: 1;
+  animation-duration: 0.9s;
+}
+
+.scanning .avatar-orb::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--glow-1) 55%, transparent) 50%, transparent 60%);
+  background-size: 100% 300%;
+  animation: avatar-scan 0.9s linear infinite;
+}
+
+@keyframes avatar-scan {
+  from {
+    background-position: 0 100%;
+  }
+  to {
+    background-position: 0 -100%;
+  }
+}
+
+.extracted {
+  height: 18px;
+  border-radius: 9px;
+  gap: 2px;
+}
+
+.extracted-color {
+  animation: orb-in 0.5s var(--ease-spring) both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+/* ---------------------------------------------------------------- contrast */
+
+.contrast-variant {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 6px;
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.gauges {
+  display: flex;
+  gap: 10px;
+}
+
+.gauge {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  animation: orb-in 0.5s var(--ease-spring) both;
+  animation-delay: calc(var(--i) * 80ms);
+}
+
+.gauge-arc {
+  stroke: var(--success);
+  filter: drop-shadow(0 0 3px currentColor);
+  animation: gauge-draw 1.2s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 80ms + 0.2s);
+}
+
+.gauge.fail .gauge-arc {
+  stroke: var(--danger);
+}
+
+@keyframes gauge-draw {
+  from {
+    stroke-dasharray: 0 101;
+  }
+}
+
+.gauge-level {
+  font: 800 10.5px var(--mono);
+  color: var(--success);
+}
+
+.gauge.fail .gauge-level {
+  color: var(--danger);
+}
+
+.contrast-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.fix-btn {
+  margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-card,
+  .palette-orb,
+  .gauge,
+  .gauge-arc,
+  .extracted-color,
+  .avatar-ring,
+  .effect-chip span,
+  .effect-chip span::before,
+  .effect-chip span::after {
+    animation: none !important;
+  }
+}

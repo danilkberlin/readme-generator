@@ -7,6 +7,7 @@ import './styles/chrome.css';
 import './styles/panels.css';
 import './styles/stage.css';
 import './styles/forms.css';
+import './styles/appearance.css';
 import { App } from './ui/App';
 
 createRoot(document.getElementById('root')!).render(
