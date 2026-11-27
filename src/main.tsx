@@ -16,6 +16,7 @@ import './styles/appearance.css';
 import './styles/data.css';
 import './styles/overlays.css';
 import './styles/landing.css';
+import './styles/retro.css';
 import { Root } from './ui/Root';
 
 createRoot(document.getElementById('root')!).render(
