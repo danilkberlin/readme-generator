@@ -62,3 +62,12 @@ describe('deck misc', () => {
     expect(term).toContain('[me] 0:zsh*');
   });
 });
+
+describe('deck languages', () => {
+  it('renders a valid donut with labelled bars', async () => {
+    const { deckLanguagesSvg } = await import('./deckMisc');
+    const svg = deckLanguagesSvg([{ name: 'C++', color: '#f34b7d', percent: 60 }, { name: 'Go<', color: '#00ADD8', percent: 40 }], 'by bytes', style);
+    expect(valid(svg)).toBe(true);
+    expect(svg).toContain('60%');
+  });
+});

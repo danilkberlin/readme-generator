@@ -108,3 +108,52 @@ export function barcodeFooterSvg(o: { now: Date; title: string; detail: string }
     <path class="w1" d="${wave(2, 8)}" fill="${c.accent}" opacity=".85"/>`,
   });
 }
+
+/** Deck languages: donut with the top language in the middle and labelled bars. */
+export function deckLanguagesSvg(langs: { name: string; color: string; percent: number }[], footnote: string, style: CardStyle): string {
+  const c = deckColors(style);
+  const shown = langs.slice(0, 6);
+  const H = Math.max(260, 96 + shown.length * 34);
+  const cx = 190;
+  const cy = H / 2 + 10;
+  const r = 76;
+  const C = 2 * Math.PI * r;
+  let offset = 0;
+  const css: string[] = [];
+  const segs = shown
+    .map((l, i) => {
+      const len = (l.percent / 100) * C;
+      const seg = `<circle class="s${i}" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${l.color}" stroke-width="22" stroke-dasharray="0 ${C.toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>`;
+      css.push(`@keyframes s${i}{to{stroke-dasharray:${Math.max(0.5, len - 2.5).toFixed(1)} ${C.toFixed(1)}}}.s${i}{animation:s${i} .9s cubic-bezier(.2,.8,.2,1) ${i * 200}ms forwards}`);
+      offset += len;
+      return seg;
+    })
+    .join('');
+  const top = shown[0];
+  const bars = shown
+    .map((l, i) => {
+      const y = 92 + i * 34;
+      return `<rect x="410" y="${y - 10}" width="10" height="10" rx="2" fill="${l.color}"/>
+      <text x="430" y="${y}" fill="${c.text}" style="font:700 15px ${MONO}">${escapeXml(l.name)}</text>
+      <text x="${DECK_W - 26}" y="${y}" text-anchor="end" fill="${c.muted}" style="font:600 14px ${MONO}">${l.percent.toFixed(1)}%</text>
+      <rect x="410" y="${y + 8}" width="${DECK_W - 436}" height="4" rx="2" fill="${c.raised}"/>
+      <rect class="b" x="410" y="${y + 8}" width="${(((DECK_W - 436) * l.percent) / 100).toFixed(1)}" height="4" rx="2" fill="${l.color}" style="animation-delay:${300 + i * 120}ms"/>`;
+    })
+    .join('');
+  return deckFrame({
+    height: H,
+    style,
+    label: 'Languages',
+    title: `Languages: ${shown.map((l) => `${l.name} ${l.percent.toFixed(1)}%`).join(', ')}`,
+    css: `${css.join('\n')}
+      .b{transform-box:fill-box;transform-origin:0 50%;animation:b 1.1s cubic-bezier(.2,.8,.2,1) both}@keyframes b{from{transform:scaleX(0)}}
+      .ring{transform-origin:${cx}px ${cy}px;animation:ring 40s linear infinite}@keyframes ring{to{transform:rotate(360deg)}}`,
+    body: `<circle class="ring" cx="${cx}" cy="${cy}" r="${r + 22}" fill="none" stroke="${c.border}" stroke-dasharray="2 6"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c.raised}" stroke-width="22"/>
+    ${segs}
+    ${top ? `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="${c.text}" style="font:800 30px ${MONO}">${Math.round(top.percent)}%</text>
+    <text x="${cx}" y="${cy + 28}" text-anchor="middle" fill="${c.muted}" style="font:500 14px ${MONO}">${escapeXml(top.name)}</text>` : ''}
+    ${bars}
+    <text x="26" y="${H - 22}" fill="${c.faint}" style="font:500 12px ${MONO}">${escapeXml(footnote)}</text>`,
+  });
+}

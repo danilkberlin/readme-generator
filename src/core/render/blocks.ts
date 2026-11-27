@@ -29,7 +29,7 @@ import { quoteOfTheDay } from '../quotes';
 import { deckHeroSvg } from '../svg/deckHero';
 import { pillSvg, statsBoardSvg, type BoardTile } from '../svg/deckStats';
 import { deckHeatmapSvg, heartbeatSvg } from '../svg/deckGraphs';
-import { barcodeFooterSvg, clockSvg } from '../svg/deckMisc';
+import { barcodeFooterSvg, clockSvg, deckLanguagesSvg } from '../svg/deckMisc';
 import { localTime } from '../clock';
 import { parseScript, postRowSvg, terminalSvg, type TermLine } from '../svg/terminal';
 import { fillPlaceholders, stripMarkdown } from './placeholders';
@@ -279,6 +279,19 @@ const topLanguages: Renderer = (block, ctx) => {
   const count = num(p.count, 6);
   const exclude = str(p.exclude).split(',');
   const rawLayout = str(p.layout);
+  if (rawLayout === 'deck') {
+    const owned = (ctx.live.repos ?? []).filter((r) => !r.isFork).length;
+    const footnote = ctx.live.source === 'token' ? `by bytes across ${owned} owned repositories` : `by primary language of ${owned} repositories`;
+    return joinBlocks(
+      sectionTitle(block, ctx),
+      svgAsset(ctx, {
+        name: assetName(block, 'languages-deck'),
+        alt: 'Languages',
+        width: block.size === 'lg' ? '100%' : sizeWidth(block.size, 900),
+        render: (style) => deckLanguagesSvg(pickLanguages(ctx.live.languages ?? [], count, exclude), footnote, style),
+      }),
+    );
+  }
   if (rawLayout === 'donut' || rawLayout === 'orbit') {
     const title = str(p.cardTitle) || 'Most used languages';
     const langs = (style: { palette: { primary: string; accent: string } }) =>
