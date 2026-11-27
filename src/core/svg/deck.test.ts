@@ -30,3 +30,18 @@ describe('deck pills and board', () => {
     expect(board).toContain('DAY 331/365');
   });
 });
+
+describe('deck graphs', () => {
+  it('renders the heatmap with a best-day callout and the heartbeat', async () => {
+    const { deckHeatmapSvg, heartbeatSvg } = await import('./deckGraphs');
+    const { sampleContributions } = await import('../sample');
+    const data = sampleContributions('octocat', new Date('2026-11-27T00:00:00Z'));
+    const heat = deckHeatmapSvg(data, style);
+    expect(valid(heat)).toBe(true);
+    expect(heat).toContain('best day ·');
+    const beat = heartbeatSvg(data, style);
+    expect(valid(beat)).toBe(true);
+    expect(beat).toContain('BPM*');
+    expect(heartbeatSvg({ total: 0, weeks: [] }, style)).toContain('Add a GitHub token');
+  });
+});

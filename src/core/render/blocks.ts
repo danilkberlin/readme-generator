@@ -28,6 +28,7 @@ import { currentSeason, footerSvg, heroSvg, type HeroShape, seasonalOverlay } fr
 import { quoteOfTheDay } from '../quotes';
 import { deckHeroSvg } from '../svg/deckHero';
 import { pillSvg, statsBoardSvg, type BoardTile } from '../svg/deckStats';
+import { deckHeatmapSvg, heartbeatSvg } from '../svg/deckGraphs';
 import { parseScript, postRowSvg, terminalSvg, type TermLine } from '../svg/terminal';
 import { fillPlaceholders, stripMarkdown } from './placeholders';
 import { getTech, SOCIALS, socialUrl } from './catalog';
@@ -448,6 +449,9 @@ const contributionGraph: Renderer = (block, ctx) => {
     image = themedImage(ctx, { alt: 'Activity graph', width, src: (palette) => svc.activityGraphUrl(ctx.username, palette, ctx.style.radius) });
   } else if (display === 'streak') {
     image = themedImage(ctx, { alt: 'GitHub streak', width: sizeWidth(block.size, 495), src: (palette) => svc.streakUrl(ctx.username, palette, ctx.style.radius) });
+  } else if (display === 'deck') {
+    const data = ctx.live.contributions ?? { total: 0, weeks: [] };
+    image = svgAsset(ctx, { name: assetName(block, 'contrib-deck'), alt: 'Contribution heatmap', width: block.size === 'lg' ? '100%' : sizeWidth(block.size, 900), render: (style) => deckHeatmapSvg(data, style) });
   } else if (display === 'snake-gif') {
     const data = ctx.live.contributions;
     image = data?.weeks.length
@@ -690,6 +694,17 @@ const statsBoard: Renderer = (block, ctx) => {
   );
 };
 
+const heartbeat: Renderer = (block, ctx) =>
+  joinBlocks(
+    sectionTitle(block, ctx),
+    svgAsset(ctx, {
+      name: assetName(block, 'heartbeat'),
+      alt: 'Contribution heartbeat',
+      width: block.size === 'lg' ? '100%' : sizeWidth(block.size, 900),
+      render: (style) => heartbeatSvg(ctx.live.contributions ?? { total: 0, weeks: [] }, style),
+    }),
+  );
+
 export const RENDERERS: Record<BlockType, Renderer> = {
   header,
   about,
@@ -717,4 +732,5 @@ export const RENDERERS: Record<BlockType, Renderer> = {
   skills,
   footer,
   statsBoard,
+  heartbeat,
 };

@@ -26,7 +26,8 @@ export type BlockType =
   | 'activity'
   | 'skills'
   | 'footer'
-  | 'statsBoard';
+  | 'statsBoard'
+  | 'heartbeat';
 
 export type Align = 'left' | 'center' | 'right';
 export type Size = 'sm' | 'md' | 'lg';

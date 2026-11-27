@@ -336,6 +336,18 @@ export const BLOCKS: BlockMeta[] = [
     fields: [titleField],
   },
   {
+    type: 'heartbeat',
+    label: 'Heartbeat',
+    icon: 'activity',
+    description: 'Last 90 days as a pulsing ECG line',
+    category: 'GitHub',
+    card: true,
+    sizable: true,
+    size: 'lg',
+    defaults: () => ({ title: '' }),
+    fields: [titleField],
+  },
+  {
     type: 'trophies',
     label: 'Trophies',
     icon: 'trophy',
@@ -431,7 +443,7 @@ export const BLOCKS: BlockMeta[] = [
     fields: [
       titleField,
       { kind: 'text', key: 'cardTitle', label: 'Card title', placeholder: 'Generated from your stats', showIf: (props) => ['heatmap', 'wave', 'snake', 'city'].includes(String(props.display)) },
-      { kind: 'select', key: 'display', label: 'Display', options: opt(['wave', 'Animated wave'], ['snake', 'Snake eating contributions'], ['snake-gif', 'Snake (GIF animation)'], ['city', '3D isometric city'], ['heatmap', 'Classic heatmap'], ['activity', 'Activity line (service)'], ['streak', 'Streak stats (service)']) },
+      { kind: 'select', key: 'display', label: 'Display', options: opt(['deck', 'Deck heatmap (best day + scanning beam)'], ['wave', 'Animated wave'], ['snake', 'Snake eating contributions'], ['snake-gif', 'Snake (GIF animation)'], ['city', '3D isometric city'], ['heatmap', 'Classic heatmap'], ['activity', 'Activity line (service)'], ['streak', 'Streak stats (service)']) },
     ],
   },
   {
