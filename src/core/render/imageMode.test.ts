@@ -6,15 +6,7 @@ import { sampleLiveData } from '../sample';
 import { parseScript } from '../svg/terminal';
 import type { HeadingEffect, ReadmeDoc } from '../types';
 import { generate } from './generate';
-
-/** Text a visitor would see that is not inside an image (tags, image alts and links removed). */
-export function visibleText(markdown: string): string {
-  return markdown
-    .replace(/<picture>[\s\S]*?<\/picture>/g, '')
-    .replace(/<[^>]+>/g, '')
-    .replace(/^\s*---\s*$/gm, '')
-    .trim();
-}
+import { visibleText } from './visibleText';
 
 const isValidXml = (xml: string) => new DOMParser().parseFromString(xml, 'image/svg+xml').getElementsByTagName('parsererror').length === 0;
 
@@ -25,6 +17,8 @@ function imageDoc(effect: HeadingEffect = 'gradient'): ReadmeDoc {
   );
   doc.style.textMode = 'images';
   doc.style.headingEffect = effect;
+  doc.style.animations = true;
+  doc.style.seasonal = true;
   return doc;
 }
 
