@@ -45,7 +45,7 @@ export function ThemeToggle() {
 
   const dark = theme === 'dark';
   return (
-    <button type="button" className={`btn icon theme-toggle ${dark ? 'is-dark' : ''}`} onClick={toggle} data-tip={dark ? 'Paper theme' : 'Espresso theme'} aria-label={dark ? 'Switch to the light theme' : 'Switch to the dark theme'}>
+    <button type="button" className={`btn icon theme-toggle ${dark ? 'is-dark' : ''}`} onClick={toggle} data-tip={dark ? 'Paper theme' : 'Espresso theme'} data-tip-pos="left" aria-label={dark ? 'Switch to the light theme' : 'Switch to the dark theme'}>
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
         <mask id="tt-moon">
           <rect width="24" height="24" fill="#fff" />
