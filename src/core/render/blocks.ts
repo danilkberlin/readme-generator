@@ -29,6 +29,8 @@ import { quoteOfTheDay } from '../quotes';
 import { deckHeroSvg } from '../svg/deckHero';
 import { pillSvg, statsBoardSvg, type BoardTile } from '../svg/deckStats';
 import { deckHeatmapSvg, heartbeatSvg } from '../svg/deckGraphs';
+import { barcodeFooterSvg, clockSvg } from '../svg/deckMisc';
+import { localTime } from '../clock';
 import { parseScript, postRowSvg, terminalSvg, type TermLine } from '../svg/terminal';
 import { fillPlaceholders, stripMarkdown } from './placeholders';
 import { getTech, SOCIALS, socialUrl } from './catalog';
@@ -62,12 +64,12 @@ const hint = (ctx: RenderContext, text: string) => (imageMode(ctx) ? '' : `_${te
 const emptyState = (block: Block, ctx: RenderContext, text: string) => (imageMode(ctx) ? '' : joinBlocks(sectionTitle(block, ctx), hint(ctx, text)));
 
 /** Terminal card image used by the Terminal block and by text blocks in image-only mode. */
-function terminalImage(block: Block, ctx: RenderContext, kind: string, title: string, lines: TermLine[], loop = true): string {
+function terminalImage(block: Block, ctx: RenderContext, kind: string, title: string, lines: TermLine[], loop = true, statusBar?: { left: string; right: string }): string {
   return svgAsset(ctx, {
     name: assetName(block, kind),
     alt: lines.map((l) => l.text).join(' · ').slice(0, 120) || title,
     width: sizeWidth(block.size, 760),
-    render: (style) => terminalSvg({ title, lines, loop }, style),
+    render: (style) => terminalSvg({ title, lines, loop, statusBar }, style),
   });
 }
 
@@ -177,7 +179,14 @@ const about: Renderer = (block, ctx) => {
 const terminal: Renderer = (block, ctx) => {
   const p = block.props;
   const lines = parseScript(fillPlaceholders(str(p.script), ctx)).filter((l, i, all) => l.text.trim() || i < all.length - 1);
-  return joinBlocks(sectionTitle(block, ctx), terminalImage(block, ctx, 'terminal', fillPlaceholders(str(p.windowTitle, '~ — zsh'), ctx), lines, bool(p.loop, true)));
+  const t = localTime(ctx.now, 'UTC');
+  const bar = bool(p.statusBar)
+    ? {
+        left: `[${ctx.username}] 0:zsh*`,
+        right: `git:main · ${fillPlaceholders('{followers}', ctx)} followers · ${t.timeText} ${ctx.now.toISOString().slice(0, 10)}`,
+      }
+    : undefined;
+  return joinBlocks(sectionTitle(block, ctx), terminalImage(block, ctx, 'terminal', fillPlaceholders(str(p.windowTitle, '~ — zsh'), ctx), lines, bool(p.loop, true), bar));
 };
 
 const techStack: Renderer = (block, ctx) => {
@@ -661,6 +670,15 @@ const footer: Renderer = (block, ctx) => {
     ? `Updated ${ctx.now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })} · refreshed nightly by GitHub Actions`
     : undefined;
   const season = ctx.style.seasonal ? currentSeason(ctx.now, ctx.live.profile?.createdAt) : null;
+  if (str(p.variant) === 'barcode') {
+    const stamp = ctx.now.toISOString().replace('T', ' ').slice(0, 16);
+    return svgAsset(ctx, {
+      name: assetName(block, 'footer'),
+      alt: str(p.text, 'Rebuilt every night'),
+      width: '100%',
+      render: (style) => barcodeFooterSvg({ now: ctx.now, title: str(p.text, 'rebuilt every night'), detail: `last build ${stamp} UTC · refreshed nightly by GitHub Actions` }, style),
+    });
+  }
   return svgAsset(ctx, {
     name: assetName(block, 'footer'),
     alt: str(p.text, 'Thanks for visiting'),
@@ -705,6 +723,19 @@ const heartbeat: Renderer = (block, ctx) =>
     }),
   );
 
+const localTimeBlock: Renderer = (block, ctx) => {
+  const p = block.props;
+  return joinBlocks(
+    sectionTitle(block, ctx),
+    svgAsset(ctx, {
+      name: assetName(block, 'clock'),
+      alt: 'Local time',
+      width: block.size === 'lg' ? '100%' : sizeWidth(block.size, 900),
+      render: (style) => clockSvg({ now: ctx.now, timeZone: str(p.timeZone, 'UTC'), place: str(p.place), workStart: num(p.workStart, 9), workEnd: num(p.workEnd, 18) }, style),
+    }),
+  );
+};
+
 export const RENDERERS: Record<BlockType, Renderer> = {
   header,
   about,
@@ -733,4 +764,5 @@ export const RENDERERS: Record<BlockType, Renderer> = {
   footer,
   statsBoard,
   heartbeat,
+  localTime: localTimeBlock,
 };

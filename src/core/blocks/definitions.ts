@@ -166,6 +166,7 @@ export const BLOCKS: BlockMeta[] = [
         help: 'Lines starting with "$ " are typed as commands. Placeholders: {name} {login} {bio} {location} {stars} {repos} {followers} {commits} {prs} {issues} {contributions} {topLanguage} {languages} {years} {date}',
       },
       { kind: 'toggle', key: 'loop', label: 'Replay forever' },
+      { kind: 'toggle', key: 'statusBar', label: 'tmux-style status bar' },
     ],
   },
   {
@@ -346,6 +347,24 @@ export const BLOCKS: BlockMeta[] = [
     size: 'lg',
     defaults: () => ({ title: '' }),
     fields: [titleField],
+  },
+  {
+    type: 'localTime',
+    label: 'Local time',
+    icon: 'clock',
+    description: 'Clock, time zone and working hours',
+    category: 'Intro',
+    card: true,
+    sizable: true,
+    size: 'lg',
+    defaults: () => ({ title: '', timeZone: 'UTC', place: '', workStart: 9, workEnd: 18 }),
+    fields: [
+      titleField,
+      { kind: 'text', key: 'timeZone', label: 'Time zone', placeholder: 'Europe/Berlin', help: 'IANA time zone name. The image shows the time of the nightly build.' },
+      { kind: 'text', key: 'place', label: 'Place label', placeholder: 'Berlin, DE' },
+      { kind: 'number', key: 'workStart', label: 'Work starts (hour)', min: 0, max: 23 },
+      { kind: 'number', key: 'workEnd', label: 'Work ends (hour)', min: 1, max: 24 },
+    ],
   },
   {
     type: 'trophies',
@@ -542,8 +561,9 @@ export const BLOCKS: BlockMeta[] = [
     description: 'Animated wave with “last updated” stamp',
     category: 'Misc',
     card: true,
-    defaults: () => ({ text: 'Thanks for visiting ✨', showUpdated: true }),
+    defaults: () => ({ text: 'Thanks for visiting ✨', showUpdated: true, variant: 'wave' }),
     fields: [
+      { kind: 'select', key: 'variant', label: 'Style', options: opt(['wave', 'Gradient wave'], ['barcode', 'Deck barcode']) },
       { kind: 'text', key: 'text', label: 'Text' },
       { kind: 'toggle', key: 'showUpdated', label: 'Show “updated” date (nightly refresh)' },
     ],

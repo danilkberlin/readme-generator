@@ -23,7 +23,12 @@ const LH = 24;
 const TOP = 58;
 const CHAR_MS = 55;
 
-export function terminalSvg(o: { title: string; lines: TermLine[]; loop: boolean }, style: CardStyle): string {
+export interface StatusBar {
+  left: string;
+  right: string;
+}
+
+export function terminalSvg(o: { title: string; lines: TermLine[]; loop: boolean; statusBar?: StatusBar }, style: CardStyle): string {
   const { palette, radius } = style;
   const maxChars = Math.floor((W - 64) / (FS * MONO_CHAR));
   // Wrap long output lines; keep the card to a sensible height.
@@ -33,7 +38,8 @@ export function terminalSvg(o: { title: string; lines: TermLine[]; loop: boolean
     else lines.push({ kind: line.kind, text: truncate(line.text, maxChars - 2) });
   }
   const shown = lines.slice(0, 16);
-  const height = TOP + (shown.length + 1) * LH + 14;
+  const barH = o.statusBar ? 26 : 0;
+  const height = TOP + (shown.length + 1) * LH + 14 + barH;
 
   // Timeline (ms) of when each line starts appearing.
   const starts: number[] = [];
@@ -87,7 +93,18 @@ export function terminalSvg(o: { title: string; lines: TermLine[]; loop: boolean
   <g class="t">
   ${body}
   <g class="cv"><text x="32" y="${caretY}" fill="${palette.accent}" font-weight="700">❯</text><rect x="52" y="${caretY - FS + 2}" width="9" height="${FS + 2}" fill="${palette.text}"><animate attributeName="opacity" values="1;1;0;0" dur="1.1s" repeatCount="indefinite"/></rect></g>
-  </g>`,
+  </g>
+  ${
+    o.statusBar
+      ? `<clipPath id="sb"><rect x="0.5" y="0.5" width="${W - 1}" height="${height - 1}" rx="${Math.max(6, radius)}"/></clipPath>
+  <g clip-path="url(#sb)">
+    <rect x="0" y="${height - barH}" width="${W}" height="${barH}" fill="${chrome}"/>
+    <rect x="0" y="${height - barH}" width="${(o.statusBar.left.length * 7.4 + 20).toFixed(0)}" height="${barH}" fill="${palette.primary}"/>
+    <text x="10" y="${height - 8}" fill="#fff" style="font:700 12px ${MONO}">${escapeXml(o.statusBar.left)}</text>
+    <text x="${W - 12}" y="${height - 8}" text-anchor="end" fill="${outColor}" style="font:500 11.5px ${MONO}">${escapeXml(o.statusBar.right)}</text>
+  </g>`
+      : ''
+  }`,
   });
   return doc;
 }

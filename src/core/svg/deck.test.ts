@@ -45,3 +45,20 @@ describe('deck graphs', () => {
     expect(heartbeatSvg({ total: 0, weeks: [] }, style)).toContain('Add a GitHub token');
   });
 });
+
+describe('deck misc', () => {
+  it('renders the clock, footer and terminal status bar', async () => {
+    const { clockSvg, barcodeFooterSvg, barcodeBars } = await import('./deckMisc');
+    const { terminalSvg } = await import('./terminal');
+    const now = new Date('2026-11-27T08:15:00Z');
+    const clock = clockSvg({ now, timeZone: 'Europe/Berlin', place: 'Berlin', workStart: 9, workEnd: 18 }, style);
+    expect(valid(clock)).toBe(true);
+    expect(clock).toContain('09:15');
+    expect(clock).toContain('within working hours');
+    expect(valid(barcodeFooterSvg({ now, title: 'rebuilt <nightly>', detail: 'x' }, style))).toBe(true);
+    expect(barcodeBars('2026-11-27')).toEqual(barcodeBars('2026-11-27'));
+    const term = terminalSvg({ title: 't', lines: [{ kind: 'cmd', text: 'ls' }], loop: true, statusBar: { left: '[me] 0:zsh*', right: 'git:main' } }, style);
+    expect(valid(term)).toBe(true);
+    expect(term).toContain('[me] 0:zsh*');
+  });
+});
