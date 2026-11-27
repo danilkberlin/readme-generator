@@ -1616,6 +1616,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 .land-footer {
+  margin-top: 56px;
   border-top: var(--line) solid var(--outline);
   background: var(--stripes) left top / 100% 6px no-repeat;
   padding-top: 36px;
