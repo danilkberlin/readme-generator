@@ -10,6 +10,7 @@ import { exitRaw } from '../../state/raw';
 import { useDoc, useEditor } from '../../state/store';
 import { copyText, downloadFile } from '../common/download';
 import { Modal } from '../common/Modal';
+import { Icon } from '../icons/Icon';
 import { currentWorkflow, type ExportState, useExport } from './exportState';
 
 const TABS: { id: ExportState['tab']; label: string }[] = [
@@ -56,7 +57,7 @@ function DataWarnings() {
   if (source !== 'sample' || assets.length === 0) return null;
   return (
     <div className="hint warn">
-      ⚠ Generated SVG cards currently contain <strong>sample data</strong>.{' '}
+      <Icon name="alert" size={15} /> Generated SVG cards currently contain <strong>sample data</strong>.{' '}
       {doc.username ? 'Live data has not loaded yet.' : 'Enter your GitHub username first.'}{' '}
       <button
         type="button"
@@ -98,13 +99,13 @@ function DownloadTab() {
             notify('Markdown copied to clipboard');
           }}
         >
-          📋 Copy Markdown
+          <Icon name="clipboard" size={16} /> Copy Markdown
         </button>
         <button type="button" className="btn" onClick={() => downloadFile('README.md', result.markdown, 'text/markdown')}>
-          ⬇ README.md
+          <Icon name="download" size={16} /> README.md
         </button>
         <button type="button" className="btn" onClick={() => downloadFile(`${doc.username || 'profile'}-readme.zip`, zipFiles(files()), 'application/zip')}>
-          📦 Bundle (.zip)
+          <Icon name="layers" size={16} /> Bundle (.zip)
         </button>
       </div>
       <p className="faint small">The bundle contains README.md, SVG assets, {CONFIG_PATH} (to edit again later){useExport.getState().includeWorkflow ? ` and ${WORKFLOW_PATH}` : ''}.</p>
@@ -240,10 +241,10 @@ function CommitTab() {
           ))}
         </ul>
       </details>
-      {error && <div className="hint error">✖ {error}</div>}
+      {error && <div className="hint error"><Icon name="alert" size={15} /> {error}</div>}
       {outcome && (
         <div className="hint">
-          {outcome.status === 'committed' ? '✅ Committed' : 'ℹ️ No changes'}
+          <Icon name={outcome.status === 'committed' ? 'check' : 'info'} size={15} /> {outcome.status === 'committed' ? 'Committed' : 'No changes'}
           {outcome.createdRepo ? ' (repository created)' : ''} —{' '}
           <a href={outcome.url} target="_blank" rel="noreferrer">
             open on GitHub
@@ -304,7 +305,7 @@ function ActionTab() {
         <input type="checkbox" checked={exp.includeWorkflow} onChange={(e) => exp.set({ includeWorkflow: e.target.checked })} />
       </label>
       {error ? (
-        <div className="hint error">✖ {error}</div>
+        <div className="hint error"><Icon name="alert" size={15} /> {error}</div>
       ) : (
         <>
           <div className="export-actions">
@@ -316,10 +317,10 @@ function ActionTab() {
                 notify('Workflow copied');
               }}
             >
-              📋 Copy YAML
+              <Icon name="clipboard" size={16} /> Copy YAML
             </button>
             <button type="button" className="btn" onClick={() => downloadFile('update-readme.yml', yaml!, 'text/yaml')}>
-              ⬇ update-readme.yml
+              <Icon name="download" size={16} /> update-readme.yml
             </button>
           </div>
           <div className="hint">
@@ -380,10 +381,10 @@ function ConfigTab() {
       </p>
       <div className="export-actions">
         <button type="button" className="btn primary" onClick={() => downloadFile('readme.config.json', json, 'application/json')}>
-          ⬇ Download config
+          <Icon name="download" size={16} /> Download config
         </button>
         <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
-          ⬆ Load from file
+          <Icon name="upload" size={16} /> Load from file
         </button>
         <button type="button" className="btn" disabled={busy || !doc.username} onClick={loadFromRepo}>
           {busy ? 'Loading…' : `Load from ${doc.username || '<user>'}/${doc.username || '<user>'}`}

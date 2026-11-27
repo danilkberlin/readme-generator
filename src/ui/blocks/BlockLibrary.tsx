@@ -1,5 +1,6 @@
 import { useDraggable } from '@dnd-kit/core';
 import { BLOCK_CATEGORIES, BLOCKS, type BlockMeta } from '../../core/blocks/definitions';
+import { Icon } from '../icons/Icon';
 import { useEditor } from '../../state/store';
 
 function LibraryItem({ meta }: { meta: BlockMeta }) {
@@ -18,7 +19,7 @@ function LibraryItem({ meta }: { meta: BlockMeta }) {
       {...attributes}
       {...listeners}
     >
-      <span>{meta.icon}</span>
+      <Icon name={meta.icon} />
       <span>{meta.label}</span>
     </button>
   );

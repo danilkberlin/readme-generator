@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { TEMPLATES } from '../core/templates';
 import { exitRaw } from '../state/raw';
 import { useEditor } from '../state/store';
+import { Icon } from './icons/Icon';
 import { useExport } from './export/exportState';
 
 export function TemplateMenu() {
@@ -18,7 +19,7 @@ export function TemplateMenu() {
   return (
     <div className="relative" ref={ref}>
       <button type="button" className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>
-        Templates ▾
+        <Icon name="layers" /> Templates <Icon name="chevronDown" size={14} />
       </button>
       {open && (
         <div className="menu" role="menu" style={{ left: 0, right: 'auto' }}>
@@ -36,8 +37,8 @@ export function TemplateMenu() {
                 setOpen(false);
               }}
             >
-              <span>
-                {t.emoji} {t.name}
+              <span className="menu-title">
+                <Icon name={t.icon} /> {t.name}
               </span>
               <small>{t.description}</small>
             </button>

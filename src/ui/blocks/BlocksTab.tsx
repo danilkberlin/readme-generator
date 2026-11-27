@@ -17,6 +17,7 @@ import { getBlockMeta } from '../../core/blocks/definitions';
 import type { BlockType } from '../../core/types';
 import { useDoc, useEditor } from '../../state/store';
 import { BlockLibrary } from './BlockLibrary';
+import { Icon } from '../icons/Icon';
 import { BlockListItem, BlockRow } from './BlockListItem';
 
 export const LIST_END_ID = 'block-list-end';
@@ -90,7 +91,7 @@ export function BlocksTab() {
       <DragOverlay dropAnimation={null}>
         {active?.kind === 'library' ? (
           <div className="library-item drag-overlay">
-            <span>{getBlockMeta(active.type).icon}</span>
+            <Icon name={getBlockMeta(active.type).icon} />
             <span>{getBlockMeta(active.type).label}</span>
           </div>
         ) : activeBlock ? (

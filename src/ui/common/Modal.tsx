@@ -1,3 +1,4 @@
+import { Icon } from '../icons/Icon';
 import { type ReactNode, useEffect } from 'react';
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -12,7 +13,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
         <div className="modal-head">
           <h2>{title}</h2>
           <button type="button" className="btn ghost icon" aria-label="Close" onClick={onClose}>
-            ✕
+            <Icon name="close" />
           </button>
         </div>
         <div className="modal-body">{children}</div>

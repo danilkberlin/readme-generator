@@ -1,5 +1,6 @@
 import type { Field, FieldContext } from '../../core/blocks/definitions';
 import type { BlockProps } from '../../core/types';
+import { Icon } from '../icons/Icon';
 import { TechPicker } from './TechPicker';
 
 interface Props {
@@ -113,13 +114,13 @@ export function FieldControl({ field, props, ctx, onChange, idPrefix }: Props) {
                 </span>
                 <span className="row">
                   <button type="button" className="btn ghost sm" aria-label="Move up" disabled={index === 0} onClick={() => move(index, index - 1)}>
-                    ↑
+                    <Icon name="chevronDown" size={14} style={{ transform: 'rotate(180deg)' }} />
                   </button>
                   <button type="button" className="btn ghost sm" aria-label="Move down" disabled={index === items.length - 1} onClick={() => move(index, index + 1)}>
-                    ↓
+                    <Icon name="chevronDown" size={14} />
                   </button>
                   <button type="button" className="btn ghost sm danger" aria-label={`Remove ${field.itemLabel}`} onClick={() => setItems(items.filter((_, i) => i !== index))}>
-                    ✕
+                    <Icon name="trash" size={14} />
                   </button>
                 </span>
               </div>
@@ -136,7 +137,7 @@ export function FieldControl({ field, props, ctx, onChange, idPrefix }: Props) {
             </div>
           ))}
           <button type="button" className="btn sm" onClick={() => setItems([...items, field.newItem()])}>
-            + Add {field.itemLabel}
+            <Icon name="plus" size={14} /> Add {field.itemLabel}
           </button>
           {help}
         </div>

@@ -3,6 +3,7 @@ import { CSS } from '@dnd-kit/utilities';
 import type { HTMLAttributes, Ref } from 'react';
 import { getBlockMeta } from '../../core/blocks/definitions';
 import type { Block } from '../../core/types';
+import { Icon } from '../icons/Icon';
 import { useEditor } from '../../state/store';
 
 export function blockSummary(block: Block): string {
@@ -37,10 +38,10 @@ export function BlockRow({ block, handleProps, rowRef, className = '', ...rest }
       {...rest}
     >
       <button type="button" className="drag-handle" aria-label={`Reorder ${meta.label}`} {...handleProps}>
-        ⋮⋮
+        <Icon name="grip" size={16} />
       </button>
       <span className="icon" aria-hidden>
-        {meta.icon}
+        <Icon name={meta.icon} />
       </span>
       <div className="meta">
         <strong>{meta.label}</strong>
@@ -54,13 +55,13 @@ export function BlockRow({ block, handleProps, rowRef, className = '', ...rest }
           aria-label={block.hidden ? 'Show block' : 'Hide block'}
           onClick={() => updateBlock(block.id, { hidden: !block.hidden })}
         >
-          {block.hidden ? '🙈' : '👁️'}
+          <Icon name={block.hidden ? 'eyeOff' : 'eye'} size={16} />
         </button>
         <button type="button" className="btn ghost icon sm" title="Duplicate" aria-label="Duplicate block" onClick={() => duplicateBlock(block.id)}>
-          ⧉
+          <Icon name="copy" size={16} />
         </button>
         <button type="button" className="btn ghost icon sm danger" title="Remove" aria-label="Remove block" onClick={() => removeBlock(block.id)}>
-          ✕
+          <Icon name="trash" size={16} />
         </button>
       </div>
     </div>

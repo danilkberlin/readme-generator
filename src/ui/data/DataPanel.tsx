@@ -3,6 +3,7 @@ import { updateBlockProps } from '../../core/document';
 import type { Tokens } from '../../core/types';
 import { useLive } from '../../state/live';
 import { useDoc, useEditor } from '../../state/store';
+import { Icon } from '../icons/Icon';
 import { forgetAllTokens, hasEncryptedVault, persistTokens, unlockVault, type VaultMode } from '../../state/vault';
 
 const TOKEN_URL =
@@ -25,7 +26,7 @@ function SecretInput({ id, label, value, placeholder, onChange, help }: { id: st
           onChange={(e) => onChange(e.target.value.trim())}
         />
         <button type="button" className="btn icon" aria-label={show ? 'Hide' : 'Show'} onClick={() => setShow(!show)}>
-          {show ? '🙈' : '👁️'}
+          <Icon name={show ? 'eyeOff' : 'eye'} size={16} />
         </button>
       </div>
       {help && <span className="help">{help}</span>}
@@ -116,7 +117,7 @@ export function DataPanel() {
               <strong>{live.status === 'loading' ? 'Loading…' : sourceLabel}</strong>
             </span>
             <button type="button" className="btn sm" disabled={!doc.username || live.status === 'loading'} onClick={() => live.refresh(true)}>
-              ↻ Refresh
+              <Icon name="refresh" size={15} className={live.status === 'loading' ? 'spin' : ''} /> Refresh
             </button>
           </div>
           {!doc.username && <p className="faint small">Enter your GitHub username in the top bar to load your real profile.</p>}
@@ -126,7 +127,7 @@ export function DataPanel() {
               <div style={{ minWidth: 0 }}>
                 <strong>{data.profile.name}</strong>
                 <div className="faint small" style={{ margin: 0 }}>
-                  @{data.profile.login} · {data.stats?.repos ?? 0} repos · ★ {data.stats?.stars ?? 0} · {data.profile.followers} followers
+                  @{data.profile.login} · {data.stats?.repos ?? 0} repos · {data.stats?.stars ?? 0} stars · {data.profile.followers} followers
                 </div>
               </div>
             </div>
@@ -146,7 +147,7 @@ export function DataPanel() {
         {data.errors.length > 0 && (
           <div className="hint warn">
             {data.errors.map((e) => (
-              <div key={e}>⚠ {e}</div>
+              <div key={e} className="row"><Icon name="alert" size={14} /> {e}</div>
             ))}
           </div>
         )}
@@ -155,7 +156,7 @@ export function DataPanel() {
       <section className="section">
         <h3 className="section-title">API tokens</h3>
         <p className="hint">
-          🔒 Tokens stay in your browser. They are sent only to the API they belong to (api.github.com, wakatime.com, last.fm) and are
+          <Icon name="lock" size={15} /> Tokens stay in your browser. They are sent only to the API they belong to (api.github.com, wakatime.com, last.fm) and are
           never written into the README or the config file.
         </p>
         {live.vaultLocked ? (

@@ -3,6 +3,7 @@ import { useLive } from '../state/live';
 import { useExport } from './export/exportState';
 import { TemplateMenu } from './TemplateMenu';
 import { enterRaw, exitRaw } from '../state/raw';
+import { Icon } from './icons/Icon';
 import { useDoc, useEditor } from '../state/store';
 
 export function TopBar() {
@@ -36,10 +37,10 @@ export function TopBar() {
       <TemplateMenu />
       <div className="row">
         <button type="button" className="btn ghost icon" title="Undo (⌘Z)" aria-label="Undo" disabled={!canUndo || mode === 'raw'} onClick={undo}>
-          ↶
+          <Icon name="undo" />
         </button>
         <button type="button" className="btn ghost icon" title="Redo (⇧⌘Z)" aria-label="Redo" disabled={!canRedo || mode === 'raw'} onClick={redo}>
-          ↷
+          <Icon name="redo" />
         </button>
       </div>
       <div className="segmented" role="group" aria-label="Editor mode">

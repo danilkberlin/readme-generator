@@ -7,6 +7,7 @@ import { useLive } from '../../state/live';
 import { useDoc, useEditor } from '../../state/store';
 import { avatarUrlFor, loadImagePixels } from './avatar';
 import { ColorInput } from './ColorInput';
+import { Icon } from '../icons/Icon';
 import { ContrastReport } from './ContrastReport';
 
 const LAYOUTS: { value: Layout; label: string }[] = [
@@ -252,7 +253,7 @@ export function StylePanel() {
           {avatar ? <img src={avatar} alt="GitHub avatar" width={44} height={44} /> : <span className="avatar-placeholder">?</span>}
           <div className="stack" style={{ flex: 1, gap: 6 }}>
             <button type="button" className="btn sm primary" disabled={!doc.username || extracting} onClick={() => extract(avatar)}>
-              {extracting ? 'Extracting…' : '🎨 Extract palette from avatar'}
+              <Icon name="wand" size={16} /> {extracting ? 'Extracting…' : 'Extract palette from avatar'}
             </button>
             <button type="button" className="btn sm" onClick={() => fileRef.current?.click()} disabled={extracting}>
               Upload an image instead
@@ -283,7 +284,7 @@ export function StylePanel() {
         {(['light', 'dark'] as const).map((v) => (
           <div key={v} className="contrast-group">
             <div className="faint small" style={{ margin: '4px 0' }}>
-              {v === 'light' ? '☀️ Light palette' : '🌙 Dark palette'}
+              <Icon name={v === 'light' ? 'sun' : 'moon'} size={14} /> {v === 'light' ? 'Light palette' : 'Dark palette'}
             </div>
             <ContrastReport
               palette={style.palettes[v]}

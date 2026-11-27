@@ -1,0 +1,81 @@
+/* SVG icon set — sizing and micro-animations */
+.ico {
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+  transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1), color 0.2s;
+}
+
+.spin {
+  animation: ico-spin 0.9s linear infinite;
+}
+
+@keyframes ico-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Hover personalities: each icon reacts in its own way */
+:is(button, a, .library-item):hover > .ico-undo,
+:is(button, a):hover > .ico-refresh {
+  transform: rotate(-30deg);
+}
+:is(button, a):hover > .ico-redo {
+  transform: rotate(30deg);
+}
+:is(button, a):hover > .ico-trash {
+  transform: rotate(-8deg) scale(1.1);
+}
+:is(button, a):hover > .ico-copy,
+:is(button, a):hover > .ico-plus {
+  transform: scale(1.15);
+}
+:is(button, a):hover > .ico-rocket {
+  transform: translate(2px, -2px) rotate(-6deg);
+}
+:is(button, a):hover > .ico-download {
+  transform: translateY(2px);
+}
+:is(button, a):hover > .ico-upload {
+  transform: translateY(-2px);
+}
+:is(button, a):hover > .ico-sun {
+  transform: rotate(45deg);
+}
+:is(button, a):hover > .ico-moon {
+  transform: rotate(-20deg);
+}
+:is(button, a):hover > .ico-wand,
+:is(button, a):hover > .ico-sparkles {
+  transform: rotate(-12deg) scale(1.12);
+}
+:is(button, a):hover > .ico-close {
+  transform: rotate(90deg);
+}
+:is(button, a, .library-item):hover > .ico {
+  color: var(--accent-strong, currentColor);
+}
+
+/* Draw-in: stroke paths sketch themselves when mounted */
+.ico.draw :is(path, circle, rect, ellipse) {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  animation: ico-draw 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes ico-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ico,
+  .spin,
+  .ico.draw :is(path, circle, rect, ellipse) {
+    animation: none !important;
+    transition: none !important;
+    stroke-dashoffset: 0;
+  }
+}

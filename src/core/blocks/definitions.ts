@@ -81,7 +81,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'header',
     label: 'Header / banner',
-    icon: '🏁',
+    icon: 'banner',
     description: 'Greeting, name and a themed banner',
     category: 'Intro',
     align: 'center',
@@ -102,7 +102,7 @@ export const BLOCKS: BlockMeta[] = [
       { kind: 'text', key: 'greeting', label: 'Greeting' },
       { kind: 'text', key: 'name', label: 'Name', placeholder: 'Taken from your GitHub profile' },
       { kind: 'text', key: 'subtitle', label: 'Subtitle' },
-      { kind: 'select', key: 'bannerShape', label: 'Banner effect', options: opt(['aurora', '🌌 Aurora (moving lights)'], ['particles', '✨ Starfield & meteors'], ['glitch', '📺 Glitch'], ['typewriter', '⌨️ Typewriter'], ['matrix', '🟩 Matrix rain'], ['wave', 'Wave'], ['gradient', 'Gradient'], ['minimal', 'Minimal']), showIf: is('variant', 'banner') },
+      { kind: 'select', key: 'bannerShape', label: 'Banner effect', options: opt(['aurora', 'Aurora (moving lights)'], ['particles', 'Starfield & meteors'], ['glitch', 'Glitch'], ['typewriter', 'Typewriter'], ['matrix', 'Matrix rain'], ['wave', 'Wave'], ['gradient', 'Gradient'], ['minimal', 'Minimal']), showIf: is('variant', 'banner') },
       { kind: 'textarea', key: 'typingLines', label: 'Typing lines (one per line)', rows: 3, showIf: (p) => p.variant === 'typing' || p.bannerShape === 'typewriter' },
       { kind: 'toggle', key: 'showAvatar', label: 'Show GitHub avatar' },
     ],
@@ -110,7 +110,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'about',
     label: 'About me',
-    icon: '🙋',
+    icon: 'user',
     description: 'Short bio and fun facts',
     category: 'Intro',
     defaults: () => ({
@@ -142,7 +142,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'terminal',
     label: 'Terminal',
-    icon: '💻',
+    icon: 'terminal',
     description: 'Typing terminal with live stats',
     category: 'Intro',
     card: true,
@@ -170,7 +170,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'skills',
     label: 'Skills radar',
-    icon: '🕸️',
+    icon: 'radar',
     description: 'Radar chart of your skill levels',
     category: 'Intro',
     card: true,
@@ -207,14 +207,14 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'techStack',
     label: 'Tech stack',
-    icon: '🛠️',
+    icon: 'cpu',
     description: 'Badges or icons for your tools',
     category: 'Intro',
     defaults: () => ({ title: 'Tech stack', items: ['typescript', 'react', 'nodejs', 'docker', 'postgresql', 'git'], display: 'badges', colorMode: 'brand', perLine: 8 }),
     fields: [
       titleField,
       { kind: 'tech', key: 'items', label: 'Technologies' },
-      { kind: 'select', key: 'display', label: 'Display', options: opt(['marquee', '🎞️ Scrolling marquee'], ['grid', '🧊 Floating icon grid'], ['badges', 'Badges (shields.io)'], ['icons', 'Icons (skillicons.dev)']) },
+      { kind: 'select', key: 'display', label: 'Display', options: opt(['marquee', 'Scrolling marquee'], ['grid', 'Floating icon grid'], ['badges', 'Badges (shields.io)'], ['icons', 'Icons (skillicons.dev)']) },
       { kind: 'select', key: 'colorMode', label: 'Badge colors', options: opt(['brand', 'Brand colors'], ['palette', 'Palette primary']), showIf: is('display', 'badges') },
       { kind: 'number', key: 'perLine', label: 'Icons per line', min: 3, max: 15, showIf: is('display', 'icons') },
     ],
@@ -222,7 +222,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'githubStats',
     label: 'GitHub stats',
-    icon: '📊',
+    icon: 'barChart',
     description: 'Stars, commits, PRs and issues card',
     category: 'GitHub',
     sizable: true,
@@ -243,7 +243,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'topLanguages',
     label: 'Top languages',
-    icon: '🧬',
+    icon: 'pie',
     description: 'Most used languages across your repos',
     category: 'GitHub',
     sizable: true,
@@ -254,14 +254,14 @@ export const BLOCKS: BlockMeta[] = [
       { kind: 'text', key: 'cardTitle', label: 'Card title', placeholder: 'Most used languages' },
       { kind: 'number', key: 'count', label: 'Languages to show', min: 2, max: 12 },
       { kind: 'select', key: 'colors', label: 'Bar colors', options: opt(['language', 'Language colors'], ['palette', 'Palette gradient']), showIf: (_, ctx) => ctx.cardMode === 'svg' },
-      { kind: 'select', key: 'layout', label: 'Layout', options: opt(['orbit', '🪐 Orbiting planets'], ['donut', '🍩 Animated donut'], ['compact', 'Compact (stacked bar)'], ['bars', 'Bars']) },
+      { kind: 'select', key: 'layout', label: 'Layout', options: opt(['orbit', 'Orbiting planets'], ['donut', 'Animated donut'], ['compact', 'Compact (stacked bar)'], ['bars', 'Bars']) },
       { kind: 'text', key: 'exclude', label: 'Exclude languages', placeholder: 'HTML, CSS' },
     ],
   },
   {
     type: 'projects',
     label: 'Projects',
-    icon: '📌',
+    icon: 'folder',
     description: 'Featured repositories',
     category: 'GitHub',
     sizable: true,
@@ -284,13 +284,13 @@ export const BLOCKS: BlockMeta[] = [
           { kind: 'text', key: 'description', label: 'Description override' },
         ],
       },
-      { kind: 'select', key: 'display', label: 'Display', options: opt(['carousel', '🎠 Animated carousel'], ['cards', 'Cards'], ['table', 'Table'], ['list', 'List']) },
+      { kind: 'select', key: 'display', label: 'Display', options: opt(['carousel', 'Animated carousel'], ['cards', 'Cards'], ['table', 'Table'], ['list', 'List']) },
     ],
   },
   {
     type: 'yearStats',
     label: 'Year in numbers',
-    icon: '🎯',
+    icon: 'target',
     description: 'Animated rings with rolling counters',
     category: 'GitHub',
     card: true,
@@ -302,7 +302,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'streak',
     label: 'Streak',
-    icon: '🔥',
+    icon: 'flame',
     description: 'Current & longest streak with a living flame',
     category: 'GitHub',
     card: true,
@@ -313,7 +313,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'rhythm',
     label: 'Coding rhythm',
-    icon: '📅',
+    icon: 'calendar',
     description: 'Busiest weekday and monthly activity',
     category: 'GitHub',
     card: true,
@@ -325,7 +325,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'trophies',
     label: 'Trophies',
-    icon: '🏆',
+    icon: 'trophy',
     description: 'Achievements with shining ranks',
     category: 'GitHub',
     card: true,
@@ -337,7 +337,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'level',
     label: 'Developer level',
-    icon: '⭐',
+    icon: 'star',
     description: 'XP bar and a level title',
     category: 'GitHub',
     card: true,
@@ -349,7 +349,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'activity',
     label: 'Recent activity',
-    icon: '📡',
+    icon: 'radio',
     description: 'Live feed of pushes, PRs, stars and releases',
     category: 'GitHub',
     card: true,
@@ -361,7 +361,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'socials',
     label: 'Socials',
-    icon: '🔗',
+    icon: 'link',
     description: 'Links to your profiles',
     category: 'Intro',
     defaults: () => ({
@@ -392,7 +392,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'latestPosts',
     label: 'Latest posts',
-    icon: '📝',
+    icon: 'rss',
     description: 'From dev.to, Medium or any RSS feed',
     category: 'Content',
     defaults: () => ({ title: 'Latest blog posts', source: 'devto', handle: '', feedUrl: '', count: 5, showDate: true }),
@@ -408,7 +408,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'contributionGraph',
     label: 'Contribution graph',
-    icon: '🟩',
+    icon: 'grid',
     description: 'Animated wave, snake, 3D city or heatmap',
     category: 'GitHub',
     sizable: true,
@@ -418,20 +418,20 @@ export const BLOCKS: BlockMeta[] = [
     fields: [
       titleField,
       { kind: 'text', key: 'cardTitle', label: 'Card title', placeholder: 'Generated from your stats', showIf: (props) => ['heatmap', 'wave', 'snake', 'city'].includes(String(props.display)) },
-      { kind: 'select', key: 'display', label: 'Display', options: opt(['wave', '🌊 Animated wave'], ['snake', '🐍 Snake eating contributions'], ['snake-gif', '🎞️ Snake (GIF animation)'], ['city', '🏙️ 3D isometric city'], ['heatmap', 'Classic heatmap'], ['activity', 'Activity line (service)'], ['streak', 'Streak stats (service)']) },
+      { kind: 'select', key: 'display', label: 'Display', options: opt(['wave', 'Animated wave'], ['snake', 'Snake eating contributions'], ['snake-gif', 'Snake (GIF animation)'], ['city', '3D isometric city'], ['heatmap', 'Classic heatmap'], ['activity', 'Activity line (service)'], ['streak', 'Streak stats (service)']) },
     ],
   },
   {
     type: 'quote',
     label: 'Quote',
-    icon: '💬',
+    icon: 'quote',
     description: 'A quote you like',
     category: 'Content',
     sizable: true,
     card: true,
     defaults: () => ({ text: 'Talk is cheap. Show me the code.', author: 'Linus Torvalds', variant: 'card' }),
     fields: [
-      { kind: 'select', key: 'variant', label: 'Style', options: opt(['daily', '📆 Quote of the day (changes nightly)'], ['card', 'Card image'], ['blockquote', 'Blockquote'], ['random', 'Random dev quote (service)']) },
+      { kind: 'select', key: 'variant', label: 'Style', options: opt(['daily', 'Quote of the day (changes nightly)'], ['card', 'Card image'], ['blockquote', 'Blockquote'], ['random', 'Random dev quote (service)']) },
       { kind: 'textarea', key: 'text', label: 'Quote', rows: 3, showIf: is('variant', 'card', 'blockquote') },
       { kind: 'text', key: 'author', label: 'Author', showIf: is('variant', 'card', 'blockquote') },
     ],
@@ -439,7 +439,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'visitorCounter',
     label: 'Visitor counter',
-    icon: '👀',
+    icon: 'eye',
     description: 'Profile views badge',
     category: 'Misc',
     defaults: () => ({ label: 'Profile views' }),
@@ -448,7 +448,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'wakatime',
     label: 'WakaTime',
-    icon: '⏱️',
+    icon: 'clock',
     description: 'Coding time by language',
     category: 'Integrations',
     sizable: true,
@@ -464,7 +464,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'nowPlaying',
     label: 'Now playing',
-    icon: '🎧',
+    icon: 'music',
     description: 'Spotify or Last.fm',
     category: 'Integrations',
     sizable: true,
@@ -488,7 +488,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'customApi',
     label: 'Custom API',
-    icon: '🧩',
+    icon: 'puzzle',
     description: 'Any JSON API mapped to text',
     category: 'Integrations',
     defaults: () => ({ title: '', url: '', mode: 'text', template: '', badgeLabel: 'value', badgeQuery: '$.value' }),
@@ -513,7 +513,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'footer',
     label: 'Footer',
-    icon: '🌊',
+    icon: 'wave',
     description: 'Animated wave with “last updated” stamp',
     category: 'Misc',
     card: true,
@@ -526,7 +526,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'markdown',
     label: 'Custom Markdown',
-    icon: '✍️',
+    icon: 'pen',
     description: 'Write any Markdown or HTML',
     category: 'Misc',
     defaults: () => ({ content: '' }),
@@ -535,7 +535,7 @@ export const BLOCKS: BlockMeta[] = [
   {
     type: 'divider',
     label: 'Divider',
-    icon: '➖',
+    icon: 'minus',
     description: 'Line, spacer or wave',
     category: 'Misc',
     card: true,

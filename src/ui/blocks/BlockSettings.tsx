@@ -1,12 +1,13 @@
 import { getBlockMeta } from '../../core/blocks/definitions';
 import type { Align, Column, Size } from '../../core/types';
 import { useDoc, useEditor } from '../../state/store';
+import { Icon, type IconName } from '../icons/Icon';
 import { FieldControl } from '../fields/FieldControl';
 
-const ALIGNS: { value: Align; label: string }[] = [
-  { value: 'left', label: '⇤ Left' },
-  { value: 'center', label: '↔ Center' },
-  { value: 'right', label: 'Right ⇥' },
+const ALIGNS: { value: Align; label: string; icon: IconName }[] = [
+  { value: 'left', label: 'Left', icon: 'alignLeft' },
+  { value: 'center', label: 'Center', icon: 'alignCenter' },
+  { value: 'right', label: 'Right', icon: 'alignRight' },
 ];
 const SIZES: { value: Size; label: string }[] = [
   { value: 'sm', label: 'S' },
@@ -30,14 +31,14 @@ export function BlockSettings() {
   return (
     <aside className="panel right" aria-label="Block settings">
       <div className="panel-header">
-        <span>{meta.icon}</span>
+        <Icon name={meta.icon} />
         <span>{meta.label}</span>
         <span className="spacer" />
         <button type="button" className="btn ghost sm danger" onClick={() => removeBlock(block.id)}>
           Delete
         </button>
         <button type="button" className="btn ghost icon" aria-label="Close settings" onClick={() => select(null)}>
-          ✕
+          <Icon name="close" />
         </button>
       </div>
       <div className="panel-body">
@@ -46,7 +47,7 @@ export function BlockSettings() {
           <div className="segmented full">
             {ALIGNS.map((a) => (
               <button key={a.value} type="button" aria-pressed={block.align === a.value} onClick={() => updateBlock(block.id, { align: a.value })}>
-                {a.label}
+                <Icon name={a.icon} size={16} /> {a.label}
               </button>
             ))}
           </div>
