@@ -1,5 +1,6 @@
 /** Fetches everything the document needs from open APIs. Shared by the editor and the CLI. */
 import { fetchPosts } from './api/feeds';
+import { fetchEvents } from './api/events';
 import { fetchGitHub } from './api/github';
 import { fetchIcons } from './api/icons';
 import { getTech } from './render/catalog';
@@ -26,6 +27,7 @@ export function liveDataKey(doc: ReadmeDoc, tokens: Tokens): string {
     if (b.type === 'customApi') parts.push(b.id, p.url, p.mode);
     if (b.type === 'githubStats') parts.push(p.includePrivate === true);
     if (b.type === 'techStack') parts.push(p.display, p.items);
+    if (b.type === 'activity') parts.push(b.id);
   }
   return JSON.stringify(parts);
 }
@@ -109,6 +111,13 @@ export async function fetchLiveData(doc: ReadmeDoc, tokens: Tokens, ctx: FetchCo
       fetchCustomJson(s(p.url), ctx)
         .then((json) => void (data.custom[block.id] = json))
         .catch((e) => void errors.push(`Custom API: ${errorMessage(e)}`)),
+    );
+  }
+  if (visible(doc, 'activity').length && data.source !== 'sample') {
+    jobs.push(
+      fetchEvents(username, tokens.github, ctx)
+        .then((events) => void (data.events = events))
+        .catch((e) => void errors.push(`Activity: ${errorMessage(e)}`)),
     );
   }
   jobs.push(

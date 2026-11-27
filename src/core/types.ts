@@ -22,7 +22,8 @@ export type BlockType =
   | 'streak'
   | 'rhythm'
   | 'trophies'
-  | 'level';
+  | 'level'
+  | 'activity';
 
 export type Align = 'left' | 'center' | 'right';
 export type Size = 'sm' | 'md' | 'lg';

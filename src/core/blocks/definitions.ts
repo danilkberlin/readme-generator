@@ -310,6 +310,18 @@ export const BLOCKS: BlockMeta[] = [
     fields: [titleField],
   },
   {
+    type: 'activity',
+    label: 'Recent activity',
+    icon: '📡',
+    description: 'Live feed of pushes, PRs, stars and releases',
+    category: 'GitHub',
+    card: true,
+    sizable: true,
+    size: 'lg',
+    defaults: () => ({ title: '', cardTitle: 'Recent activity', count: 6 }),
+    fields: [titleField, { kind: 'text', key: 'cardTitle', label: 'Card title' }, { kind: 'number', key: 'count', label: 'Events', min: 3, max: 10 }],
+  },
+  {
     type: 'socials',
     label: 'Socials',
     icon: '🔗',

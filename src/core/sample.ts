@@ -1,7 +1,7 @@
 /** Deterministic sample data so the preview looks real before any API call. */
 import { languageColor } from './render/catalog';
 import { seeded } from './random';
-import type { Contributions, LiveData, NowPlaying, Post, RepoInfo, WakaTimeStats } from './types';
+import type { ActivityEvent, Contributions, LiveData, NowPlaying, Post, RepoInfo, WakaTimeStats } from './types';
 
 export function sampleContributions(seed = 'sample', today = new Date()): Contributions {
   const rand = seeded(seed);
@@ -77,6 +77,18 @@ export function sampleNowPlaying(): NowPlaying {
   return { track: 'Midnight City', artist: 'M83', album: 'Hurry Up, We’re Dreaming', url: 'https://www.last.fm/', playing: true };
 }
 
+export function sampleEvents(now = new Date()): ActivityEvent[] {
+  const ago = (h: number) => new Date(now.getTime() - h * 3600_000).toISOString();
+  return [
+    { kind: 'push', repo: 'you/awesome-cli', text: 'Pushed 4 commits to you/awesome-cli', date: ago(2) },
+    { kind: 'merge', repo: 'you/pixel-forge', text: 'Merged PR #42: Add animated SVG export', date: ago(9) },
+    { kind: 'release', repo: 'you/fast-kv', text: 'Released v1.4.0 of you/fast-kv', date: ago(26) },
+    { kind: 'star', repo: 'vercel/next.js', text: 'Starred vercel/next.js', date: ago(40) },
+    { kind: 'issue', repo: 'you/dotfiles', text: 'Opened issue #7: Support fish shell', date: ago(73) },
+    { kind: 'review', repo: 'friend/project', text: 'Reviewed PR #128 in friend/project', date: ago(120) },
+  ];
+}
+
 export function sampleLiveData(username = ''): LiveData {
   const repos = sampleRepos(username);
   const totals = new Map<string, number>();
@@ -110,6 +122,7 @@ export function sampleLiveData(username = ''): LiveData {
     nowPlaying: {},
     custom: {},
     icons: {},
+    events: sampleEvents(),
     errors: [],
   };
 }

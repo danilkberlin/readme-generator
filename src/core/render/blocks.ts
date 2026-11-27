@@ -19,6 +19,7 @@ import { levelSvg, rhythmSvg, streakSvg, trophiesSvg, yearStatsSvg } from '../sv
 import { citySvg, snakeSvg, waveHeatmapSvg } from '../svg/graph';
 import { headingSvg } from '../svg/heading';
 import { marqueeSvg, techGridSvg } from '../svg/showcase';
+import { activitySvg } from '../svg/activity';
 import { parseScript, postRowSvg, terminalSvg, type TermLine } from '../svg/terminal';
 import { fillPlaceholders, stripMarkdown } from './placeholders';
 import { getTech, SOCIALS, socialUrl } from './catalog';
@@ -539,6 +540,20 @@ const levelBlock: Renderer = (block, ctx) => {
   );
 };
 
+const activity: Renderer = (block, ctx) => {
+  const events = (ctx.live.events ?? []).slice(0, num(block.props.count, 6));
+  return joinBlocks(
+    sectionTitle(block, ctx),
+    svgAsset(ctx, {
+      name: assetName(block, 'activity'),
+      alt: events[0]?.text ?? 'Recent activity',
+      width: sizeWidth(block.size, 860),
+      href: `https://github.com/${ctx.username}?tab=overview`,
+      render: (style) => activitySvg(events, style, ctx.now, str(block.props.cardTitle, 'Recent activity')),
+    }),
+  );
+};
+
 export const RENDERERS: Record<BlockType, Renderer> = {
   header,
   about,
@@ -562,4 +577,5 @@ export const RENDERERS: Record<BlockType, Renderer> = {
   rhythm,
   trophies: trophiesBlock,
   level: levelBlock,
+  activity,
 };
