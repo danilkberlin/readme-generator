@@ -5,7 +5,9 @@ import { Logo } from '../fx/Logo';
 import { Icon } from '../icons/Icon';
 import { Hero } from './Hero';
 import { useReveal } from './useReveal';
+import { Faq } from './Faq';
 import { Gallery } from './Gallery';
+import { HowTo } from './HowTo';
 import { Why } from './Why';
 
 const NAV = [
@@ -49,6 +51,8 @@ export function Landing() {
         <Hero hasWork={hasWork} />
         <Why />
         <Gallery />
+        <HowTo />
+        <Faq hasWork={hasWork} />
       </main>
     </div>
   );
