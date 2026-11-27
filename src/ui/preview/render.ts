@@ -33,7 +33,6 @@ export function postProcess(root: ParentNode, theme: 'light' | 'dark', assetUrls
     const src = (image.getAttribute('src') ?? '').replace(/^\.\//, '');
     const mapped = assetUrls.get(src);
     if (mapped) image.setAttribute('src', mapped);
-    image.setAttribute('loading', 'lazy');
   });
   root.querySelectorAll('a[href]').forEach((a) => {
     a.setAttribute('target', '_blank');

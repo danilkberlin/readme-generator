@@ -9,17 +9,39 @@ to your `<username>/<username>` repository — with a GitHub Action that keeps i
 
 ## Features
 
+**Animated, image-only READMEs** (start from the *🎆 Animated showcase* template)
+
+- **Images only mode**: section titles, the about section, posts and lists are rendered as animated SVGs — the
+  README contains no static text. Heading effects: flowing gradient, glitch, neon flicker, typewriter, letter wave
+- **Hero banners**: aurora (drifting blurred lights), starfield with meteors, glitch with scanlines, typewriter that
+  cycles your taglines, matrix rain — plus the classic wave / gradient / minimal shapes
+- **Contribution graph, animated**: diagonal wave, a snake that eats your contributions (SVG), a pixel-art
+  **snake GIF**, and an isometric **3D contribution city** whose towers rise
+- **Live terminal** that types commands and prints live stats via placeholders (`{stars}`, `{commits}`,
+  `{topLanguage}`, `{years}`, …)
+- **Gamified cards**: year in numbers (rings + rolling odometer counters), streak with a living flame, weekly &
+  monthly coding rhythm, ten trophies with shine and ranks (C → SS), developer level with an XP bar
+- **Showcase cards**: scrolling tech marquee and floating icon grid with real brand logos (simple-icons), language
+  orbit & animated donut, skills radar, project carousel, live recent-activity timeline (GitHub Events API)
+- **Changes every night**: quote of the day, “updated on” footer, relative activity times, and seasonal effects
+  picked from the build date (snow in December, pumpkins in October, hearts on Valentine’s, confetti on your
+  GitHub anniversary). The template switches on the nightly GitHub Action automatically
+- Everything respects `prefers-reduced-motion`, follows the palette and stays valid when GitHub serves it via `<img>`
+
 **Editor**
 
-- Block library: header/banner, about me, tech stack, GitHub stats, top languages, projects, socials, latest posts,
-  contribution graph, quote, visitor counter, WakaTime, now playing, custom API, custom Markdown, divider
+- Block library: header/banner, about me, terminal, skills radar, tech stack, GitHub stats, top languages,
+  projects, year in numbers, streak, coding rhythm, trophies, developer level, recent activity, socials, latest
+  posts, contribution graph, quote, visitor counter, WakaTime, now playing, custom API, footer, custom Markdown,
+  divider
 - Add, remove, duplicate, hide and reorder blocks with drag & drop (from the library or within the list)
 - Settings panel per block (text, links, alignment, size, column) generated from a typed schema
 - Live preview that looks like GitHub (light/dark viewer theme, desktop/mobile width) — click a section to edit it
 - Visual mode ⇄ raw Markdown mode: raw edits are mapped back, untouched blocks keep their settings and edited parts
   become *Custom Markdown* blocks, so nothing is lost
 - Undo / redo (⌘Z / ⇧⌘Z) with smart merging of typing
-- Starter templates: developer showcase, minimal, open-source maintainer, writer, data scientist, neon terminal
+- Starter templates: animated showcase, developer showcase, minimal, open-source maintainer, writer, data
+  scientist, neon terminal
 
 **Live data with your own token**
 
@@ -110,7 +132,9 @@ src/
   core/            framework-free logic shared by the editor and the CLI
     blocks/        block metadata + settings schema
     render/        Markdown generator, block renderers, service URLs, catalogs
-    svg/           SVG card generators (palette baked in)
+    svg/           SVG generators: cards, hero banners, graphs, gamified cards, animation toolkit
+    gif/           pixel-art GIF renderer (snake) encoded with gifenc
+    metrics.ts     streaks, rhythm, trophies and developer level
     api/           GitHub REST/GraphQL, feeds, WakaTime, Last.fm, custom JSON, cache
     export/        repo files, zip bundle, GitHub Action workflow
     publish/       single-commit publishing through the Git Data API

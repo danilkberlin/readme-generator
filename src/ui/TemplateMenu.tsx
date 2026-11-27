@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { TEMPLATES } from '../core/templates';
 import { exitRaw } from '../state/raw';
 import { useEditor } from '../state/store';
+import { useExport } from './export/exportState';
 
 export function TemplateMenu() {
   const [open, setOpen] = useState(false);
@@ -30,7 +31,8 @@ export function TemplateMenu() {
                 exitRaw();
                 const { history, load, notify } = useEditor.getState();
                 load(t.build(history.present.username));
-                notify(`Template “${t.name}” applied — undo with ⌘Z`);
+                if (t.nightly) useExport.getState().set({ includeWorkflow: true, cron: '0 3 * * *' });
+                notify(t.nightly ? `“${t.name}” applied — the nightly GitHub Action is included in commit & bundle` : `Template “${t.name}” applied — undo with ⌘Z`);
                 setOpen(false);
               }}
             >

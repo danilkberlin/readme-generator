@@ -8,6 +8,8 @@ export interface Template {
   name: string;
   emoji: string;
   description: string;
+  /** Turn on the nightly GitHub Action when this template is applied. */
+  nightly?: boolean;
   build: (username: string) => ReadmeDoc;
 }
 
@@ -18,6 +20,41 @@ function doc(username: string, blocks: Block[], themeId: string, layout: Layout 
 }
 
 export const TEMPLATES: Template[] = [
+  {
+    id: 'animated',
+    name: 'Animated showcase',
+    emoji: '🎆',
+    description: 'Images & GIFs only — aurora hero, 3D city, snake GIF, trophies, carousel. Rebuilt nightly',
+    nightly: true,
+    build: (u) =>
+      doc(
+        u,
+        [
+          createBlock('header', { bannerShape: 'aurora', subtitle: 'Building things for the web · Open-source enthusiast' }, { align: 'center' }),
+          createBlock('terminal', { title: '⚡ About me' }, { align: 'center', size: 'lg' }),
+          createBlock('techStack', { title: '🛠️ Tech stack', display: 'marquee', items: ['typescript', 'javascript', 'react', 'nextjs', 'nodejs', 'python', 'go', 'rust', 'docker', 'kubernetes', 'postgresql', 'redis', 'graphql', 'git', 'linux', 'figma'] }, { align: 'center' }),
+          createBlock('skills', { title: '🕸️ Skills' }, { align: 'center', size: 'lg' }),
+          createBlock('yearStats', { title: '🎯 The year in numbers' }, { align: 'center', size: 'lg' }),
+          createBlock('contributionGraph', { title: '🐍 Contribution snake', display: 'snake-gif' }, { align: 'center', size: 'lg' }),
+          createBlock('contributionGraph', { title: '🏙️ Contribution city', display: 'city' }, { align: 'center', size: 'lg' }),
+          createBlock('streak', { title: '🔥 Streak' }, { align: 'center', size: 'lg' }),
+          createBlock('rhythm', { title: '📅 Coding rhythm' }, { align: 'center', size: 'lg' }),
+          createBlock('topLanguages', { title: '🪐 Language universe', layout: 'orbit', count: 7 }, { align: 'center', size: 'lg' }),
+          createBlock('trophies', { title: '🏆 Trophies' }, { align: 'center', size: 'lg' }),
+          createBlock('level', { title: '⭐ Developer level' }, { align: 'center', size: 'lg' }),
+          createBlock('projects', { title: '📌 Featured projects', display: 'carousel', count: 5 }, { align: 'center', size: 'lg' }),
+          createBlock('activity', { title: '📡 Live activity' }, { align: 'center', size: 'lg' }),
+          createBlock('latestPosts', { title: '📝 Latest posts', source: 'devto', count: 4 }, { align: 'center' }),
+          createBlock('quote', { variant: 'daily' }, { align: 'center' }),
+          createBlock('socials', { title: '🤝 Connect', display: 'badges', links: [{ network: 'github', value: '' }, { network: 'linkedin', value: '' }, { network: 'x', value: '' }, { network: 'website', value: '' }] }, { align: 'center' }),
+          createBlock('visitorCounter', {}, { align: 'center' }),
+          createBlock('footer'),
+        ],
+        'dark',
+        'single',
+        { textMode: 'images', headingEffect: 'gradient', seasonal: true, animations: true, cardMode: 'svg', themeMode: 'auto' },
+      ),
+  },
   {
     id: 'developer',
     name: 'Developer showcase',

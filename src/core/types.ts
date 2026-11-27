@@ -16,7 +16,16 @@ export type BlockType =
   | 'nowPlaying'
   | 'customApi'
   | 'markdown'
-  | 'divider';
+  | 'divider'
+  | 'terminal'
+  | 'yearStats'
+  | 'streak'
+  | 'rhythm'
+  | 'trophies'
+  | 'level'
+  | 'activity'
+  | 'skills'
+  | 'footer';
 
 export type Align = 'left' | 'center' | 'right';
 export type Size = 'sm' | 'md' | 'lg';
@@ -49,6 +58,9 @@ export type ThemeMode = 'auto' | 'light' | 'dark';
 /** `svg`: cards are generated locally (palette baked in) and committed as files.
  *  `service`: cards are served by public services (github-readme-stats, …). */
 export type CardMode = 'svg' | 'service';
+/** `images`: section titles and text-heavy blocks are rendered as animated images too. */
+export type TextMode = 'markdown' | 'images';
+export type HeadingEffect = 'gradient' | 'glitch' | 'neon' | 'typewriter' | 'wave';
 
 export interface StyleSettings {
   themeId: string;
@@ -60,6 +72,10 @@ export interface StyleSettings {
   animations: boolean;
   /** Corner radius for generated SVG cards. */
   radius: number;
+  textMode: TextMode;
+  headingEffect: HeadingEffect;
+  /** Snow in December, pumpkins in October, confetti on your GitHub anniversary… */
+  seasonal: boolean;
 }
 
 export interface ReadmeDoc {
@@ -156,6 +172,13 @@ export interface NowPlaying {
   playing: boolean;
 }
 
+export interface ActivityEvent {
+  kind: 'push' | 'pr' | 'merge' | 'issue' | 'star' | 'create' | 'release' | 'fork' | 'review' | 'comment';
+  repo: string;
+  text: string;
+  date: string;
+}
+
 export type DataSource = 'sample' | 'public' | 'token';
 
 export interface LiveData {
@@ -171,6 +194,9 @@ export interface LiveData {
   wakatime: Record<string, WakaTimeStats>;
   nowPlaying: Record<string, NowPlaying>;
   custom: Record<string, unknown>;
+  /** simple-icons path data keyed by slug. */
+  icons: Record<string, string>;
+  events?: ActivityEvent[];
   errors: string[];
   rateLimit?: { remaining: number; limit: number; reset: number };
 }

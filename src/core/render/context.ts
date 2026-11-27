@@ -5,7 +5,8 @@ import { img, link, picture } from './html';
 export interface Asset {
   /** Path relative to the repository root, e.g. `assets/readme/stats-b1.svg`. */
   path: string;
-  content: string;
+  /** SVG markup, or binary data for GIFs. */
+  content: string | Uint8Array;
 }
 
 export type ThemeVariant = 'light' | 'dark';
@@ -18,6 +19,8 @@ export interface RenderContext {
   displayName: string;
   live: LiveData;
   assets: Asset[];
+  /** Build time — drives dates, seasonal effects and daily rotating content. */
+  now: Date;
 }
 
 /** Theme variants to emit: `auto` produces both, wrapped in <picture>. */
@@ -73,6 +76,22 @@ export function svgAsset(
   const paths = single ? [`${dir}/${o.name}.svg`] : vs.map((v) => `${dir}/${o.name}-${v}.svg`);
   paths.forEach((path, i) => {
     if (!ctx.assets.some((a) => a.path === path)) ctx.assets.push({ path, content: contents[i] });
+  });
+  return emit(paths, o);
+}
+
+/** Binary GIF written to the assets folder (light/dark variants in auto mode). */
+export function gifAsset(
+  ctx: RenderContext,
+  o: ImageOptions & { name: string; render: (palette: Palette, variant: ThemeVariant) => Uint8Array },
+): string {
+  const vs = variants(ctx.style);
+  const samePalette = vs.length === 2 && JSON.stringify(ctx.style.palettes.light) === JSON.stringify(ctx.style.palettes.dark);
+  const used = samePalette ? [vs[0]] : vs;
+  const dir = ctx.doc.assetsDir;
+  const paths = used.length === 1 ? [`${dir}/${o.name}.gif`] : used.map((v) => `${dir}/${o.name}-${v}.gif`);
+  paths.forEach((path, i) => {
+    if (!ctx.assets.some((a) => a.path === path)) ctx.assets.push({ path, content: o.render(ctx.style.palettes[used[i]], used[i]) });
   });
   return emit(paths, o);
 }

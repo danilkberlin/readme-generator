@@ -6,7 +6,7 @@ import type { ReadmeDoc } from '../types';
 
 export interface RepoFile {
   path: string;
-  content: string;
+  content: string | Uint8Array;
 }
 
 export interface BuildOptions {
@@ -28,5 +28,5 @@ export function buildRepoFiles(doc: ReadmeDoc, result: GenerateResult, opts: Bui
 
 /** A .zip with the README, its SVG assets, config and workflow — ready to drop into the repo. */
 export function zipFiles(files: RepoFile[]): Uint8Array {
-  return zipSync(Object.fromEntries(files.map((f) => [f.path, strToU8(f.content)])), { level: 6 });
+  return zipSync(Object.fromEntries(files.map((f) => [f.path, typeof f.content === 'string' ? strToU8(f.content) : f.content])), { level: 6 });
 }

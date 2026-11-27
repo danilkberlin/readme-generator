@@ -35,10 +35,10 @@ class GitHubApiError extends Error {
   }
 }
 
-const b64 = (s: string) => {
-  const bytes = new TextEncoder().encode(s);
+const b64 = (data: string | Uint8Array) => {
+  const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
   let bin = '';
-  bytes.forEach((b) => (bin += String.fromCharCode(b)));
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(bin);
 };
 
@@ -104,19 +104,21 @@ export async function commitToRepo(o: CommitOptions): Promise<CommitResult> {
   }
 
   const head = await api<{ tree: { sha: string } }>('GET', `${repoPath}/git/commits/${headSha}`);
-  const entries: { path: string; mode: '100644'; type: 'blob'; content?: string; sha?: null }[] = o.files.map((file) => ({
-    path: file.path,
-    mode: '100644',
-    type: 'blob',
-    content: file.content,
-  }));
+  // Text goes inline in the tree; binary files (GIFs) are uploaded as base64 blobs first.
+  const entries: { path: string; mode: '100644'; type: 'blob'; content?: string; sha?: string | null }[] = await Promise.all(
+    o.files.map(async (file) => {
+      if (typeof file.content === 'string') return { path: file.path, mode: '100644' as const, type: 'blob' as const, content: file.content };
+      const blob = await api<{ sha: string }>('POST', `${repoPath}/git/blobs`, { content: b64(file.content), encoding: 'base64' });
+      return { path: file.path, mode: '100644' as const, type: 'blob' as const, sha: blob.sha };
+    }),
+  );
 
   if (o.pruneDir) {
     const prefix = `${o.pruneDir.replace(/\/+$/, '')}/`;
     const keep = new Set(o.files.map((file) => file.path));
     const tree = await api<{ tree: { path: string; type: string }[] }>('GET', `${repoPath}/git/trees/${head.tree.sha}?recursive=1`);
     for (const item of tree.tree) {
-      if (item.type === 'blob' && item.path.startsWith(prefix) && item.path.endsWith('.svg') && !keep.has(item.path)) {
+      if (item.type === 'blob' && item.path.startsWith(prefix) && /\.(svg|gif)$/.test(item.path) && !keep.has(item.path)) {
         entries.push({ path: item.path, mode: '100644', type: 'blob', sha: null });
       }
     }
