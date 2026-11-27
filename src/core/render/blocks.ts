@@ -20,6 +20,7 @@ import { citySvg, snakeSvg, waveHeatmapSvg } from '../svg/graph';
 import { headingSvg } from '../svg/heading';
 import { marqueeSvg, techGridSvg } from '../svg/showcase';
 import { activitySvg } from '../svg/activity';
+import { carouselSvg } from '../svg/carousel';
 import { parseScript, postRowSvg, terminalSvg, type TermLine } from '../svg/terminal';
 import { fillPlaceholders, stripMarkdown } from './placeholders';
 import { getTech, SOCIALS, socialUrl } from './catalog';
@@ -286,6 +287,16 @@ const projects: Renderer = (block, ctx) => {
   const repos = resolveRepos(block, ctx);
   const display = imageMode(ctx) && ['list', 'table'].includes(str(block.props.display)) ? 'cards' : str(block.props.display, 'cards');
   if (!repos.length) return emptyState(block, ctx, 'No repositories yet — load live data or pick repositories manually.');
+  if (display === 'carousel') {
+    const image = svgAsset(ctx, {
+      name: assetName(block, 'carousel'),
+      alt: repos.map((r) => r.repo.name).join(', '),
+      width: sizeWidth(block.size, 860),
+      href: `https://github.com/${ctx.username}?tab=repositories`,
+      render: (style) => carouselSvg(repos, style),
+    });
+    return joinBlocks(sectionTitle(block, ctx), image);
+  }
   if (display === 'list') {
     const items = repos
       .map(({ repo, description }) => `- [**${escapeMdLabel(repo.name)}**](${repo.url})${description ? ` — ${description}` : ''}${repo.stars ? ` ⭐ ${repo.stars}` : ''}`)

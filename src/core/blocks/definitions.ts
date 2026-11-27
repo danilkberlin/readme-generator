@@ -247,7 +247,7 @@ export const BLOCKS: BlockMeta[] = [
           { kind: 'text', key: 'description', label: 'Description override' },
         ],
       },
-      { kind: 'select', key: 'display', label: 'Display', options: opt(['cards', 'Cards'], ['table', 'Table'], ['list', 'List']) },
+      { kind: 'select', key: 'display', label: 'Display', options: opt(['carousel', '🎠 Animated carousel'], ['cards', 'Cards'], ['table', 'Table'], ['list', 'List']) },
     ],
   },
   {
