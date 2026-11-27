@@ -285,7 +285,7 @@
   width: 64px;
   height: 64px;
   border-radius: 20px;
-  color: #fff;
+  color: var(--on-grad, #fff);
   background: var(--grad);
   box-shadow: 0 12px 30px -10px var(--glow-1);
   animation: vault-bob 3s ease-in-out infinite;

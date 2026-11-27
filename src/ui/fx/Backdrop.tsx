@@ -1,24 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { useDoc } from '../../state/store';
 
 /**
- * Living background: palette-tinted aurora blobs, a fading tech grid, film grain
- * and a soft spotlight that follows the cursor. Sits behind the glass panels.
+ * Retro backdrop: a slowly turning sunburst, a striped sun sinking behind the
+ * horizon, 70s wavy stripes (start page only), halftone dots, paper grain and
+ * a warm light that follows the cursor. Sits behind every surface.
  */
-export const BRAND = { primary: '#8b6cff', accent: '#f472b6' };
-
 export function Backdrop({ brand = false }: { brand?: boolean }) {
-  const doc = useDoc();
   const spot = useRef<HTMLDivElement>(null);
-
-  // Tint the whole editor with the README's own palette.
-  useEffect(() => {
-    const dark = !globalThis.matchMedia?.('(prefers-color-scheme: light)').matches;
-    const p = brand ? BRAND : dark ? doc.style.palettes.dark : doc.style.palettes.light;
-    const root = document.documentElement.style;
-    root.setProperty('--glow-1', p.primary);
-    root.setProperty('--glow-2', p.accent);
-  }, [doc.style.palettes, brand]);
 
   useEffect(() => {
     let frame = 0;
@@ -39,29 +27,60 @@ export function Backdrop({ brand = false }: { brand?: boolean }) {
   }, []);
 
   return (
-    <div className="backdrop" aria-hidden>
-      <div className="blob b1" />
-      <div className="blob b2" />
-      <div className="blob b3" />
-      <svg className="tech-grid" width="100%" height="100%">
-        <defs>
-          <pattern id="bg-grid" width="44" height="44" patternUnits="userSpaceOnUse">
-            <path d="M44 0H0V44" fill="none" stroke="currentColor" strokeWidth="0.6" />
-            <circle cx="0" cy="0" r="1.3" fill="currentColor" />
-          </pattern>
-          <radialGradient id="bg-fade" cx="50%" cy="35%" r="75%">
-            <stop offset="0" stopColor="#fff" stopOpacity="1" />
-            <stop offset="1" stopColor="#fff" stopOpacity="0" />
-          </radialGradient>
-          <mask id="bg-mask">
-            <rect width="100%" height="100%" fill="url(#bg-fade)" />
-          </mask>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#bg-grid)" mask="url(#bg-mask)" />
-      </svg>
-      <div className="scanline" />
+    <div className={`backdrop ${brand ? 'backdrop-brand' : 'backdrop-editor'}`} aria-hidden>
+      <div className="rays" />
+      {!brand && <RetroSun id="es" />}
+      {brand && <RetroWaves />}
+      <div className="halftone" />
       <div className="spotlight" ref={spot} />
       <div className="grain" />
     </div>
+  );
+}
+
+/** Striped sun: the lower half is cut by bands that thicken towards the horizon and gently rise and fall. */
+export function RetroSun({ id, className = 'retro-sun', from = 101 }: { id: string; className?: string; from?: number }) {
+  // Bands run from `from` down to the bottom of the disc, thickening as they go.
+  const count = 9;
+  const step = (190 - from) / count;
+  const bands = Array.from({ length: count }, (_, i) => ({ y: from + i * step, h: 1.2 + i * (step * 0.09) }));
+  return (
+    <svg className={className} viewBox="0 0 200 200" aria-hidden>
+      <defs>
+        <linearGradient id={`${id}-fill`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--mustard)" />
+          <stop offset=".55" stopColor="var(--orange)" />
+          <stop offset="1" stopColor="var(--orange-deep)" />
+        </linearGradient>
+        <mask id={`${id}-mask`}>
+          <rect width="200" height="200" fill="#fff" />
+          <g className="sun-cuts" fill="#000">
+            {bands.map((b) => (
+              <rect key={b.y} x="0" y={b.y} width="200" height={b.h} />
+            ))}
+          </g>
+          <rect y="0" width="200" height={from - 5} fill="#fff" />
+        </mask>
+      </defs>
+      <circle cx="100" cy="100" r="92" fill={`url(#${id}-fill)`} mask={`url(#${id}-mask)`} />
+    </svg>
+  );
+}
+
+/** Three parallel 70s stripes, drawn twice side by side so they can slide forever. */
+function RetroWaves() {
+  const wave = (y: number) => {
+    let d = `M0 ${y}`;
+    for (let x = 0; x < 2400; x += 300) d += ` q75 -34 150 0 t150 0`;
+    return d;
+  };
+  return (
+    <svg className="retro-waves" viewBox="0 0 2400 120" preserveAspectRatio="none" aria-hidden>
+      <g fill="none" strokeWidth="16" strokeLinecap="round">
+        <path d={wave(36)} stroke="var(--orange-deep)" />
+        <path d={wave(60)} stroke="var(--orange)" />
+        <path d={wave(84)} stroke="var(--mustard)" />
+      </g>
+    </svg>
   );
 }

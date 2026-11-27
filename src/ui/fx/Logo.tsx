@@ -1,27 +1,31 @@
-/** Animated brand mark: a document whose markdown glyph sketches itself, with an orbiting spark. */
+/**
+ * Retro brand badge: an orange disc with turning sunburst rays, an ink outline,
+ * a markdown glyph that sketches itself and a twinkling four-point star.
+ */
 export function Logo({ size = 30 }: { size?: number }) {
+  const rays = Array.from({ length: 12 }, (_, i) => i * 30);
   return (
     <svg className="logo" width={size} height={size} viewBox="0 0 40 40" aria-hidden>
       <defs>
-        <linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--glow-1)" />
-          <stop offset="1" stopColor="var(--glow-2)" />
-          <animateTransform attributeName="gradientTransform" type="rotate" values="0 .5 .5;360 .5 .5" dur="8s" repeatCount="indefinite" />
-        </linearGradient>
-        <filter id="logo-glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="1.6" />
-        </filter>
+        <clipPath id="logo-clip">
+          <circle cx="20" cy="20" r="16.5" />
+        </clipPath>
       </defs>
-      <rect x="3" y="3" width="34" height="34" rx="10" fill="url(#logo-g)" />
-      <rect x="3" y="3" width="34" height="34" rx="10" fill="none" stroke="rgba(255,255,255,.35)" />
-      <g className="logo-glyph" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M10.5 27V13.5l5 6 5-6V27" pathLength="1" />
-        <path d="M27.5 13v13M23.5 22.5l4 4 4-4" pathLength="1" />
+      <circle cx="21.5" cy="21.5" r="17" fill="var(--shadow-ink)" />
+      <circle cx="20" cy="20" r="17" fill="var(--orange)" stroke="var(--outline)" strokeWidth="2" />
+      <g clipPath="url(#logo-clip)">
+        <g className="logo-rays" fill="var(--mustard)" opacity=".75">
+          {rays.map((a) => (
+            <path key={a} d="M20 20 L18.6 0 L21.4 0 Z" transform={`rotate(${a} 20 20)`} />
+          ))}
+        </g>
+        <circle cx="20" cy="20" r="10.5" fill="var(--orange)" />
       </g>
-      <g className="logo-orbit">
-        <circle cx="20" cy="1.6" r="2.2" fill="#fff" filter="url(#logo-glow)" />
-        <circle cx="20" cy="1.6" r="1.3" fill="#fff" />
+      <g className="logo-glyph" fill="none" stroke="var(--espresso)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M11.5 25.5V14.5l4.25 5 4.25-5v11" pathLength="1" />
+        <path d="M26.5 14v11M23 21.5l3.5 3.5 3.5-3.5" pathLength="1" />
       </g>
+      <path className="logo-star" d="M34 1.5l1.1 3.4 3.4 1.1-3.4 1.1L34 10.5l-1.1-3.4-3.4-1.1 3.4-1.1Z" fill="var(--cream)" stroke="var(--outline)" strokeWidth="1.1" strokeLinejoin="round" />
     </svg>
   );
 }

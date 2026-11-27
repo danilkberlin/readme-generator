@@ -69,7 +69,7 @@ const STEPS: { icon: IconName; title: string; text: ReactNode; mock: ReactNode }
     mock: (
       <Mock>
         <span className="mock-orbs">
-          {['#8b6cff', '#f472b6', '#0d1117', '#e6edf3'].map((c) => (
+          {['#f0641e', '#eba535', '#1f150e', '#f6ead6'].map((c) => (
             <i key={c} style={{ background: c }} />
           ))}
         </span>
@@ -140,7 +140,7 @@ const SHORTCUTS: [string[], string][] = [
 export function HowTo() {
   return (
     <section id="how" className="land-section">
-      <SectionTitle icon="sliders" kicker="How it works" title="From zero to a living profile in five steps">
+      <SectionTitle index={3} icon="sliders" kicker="How it works" title={<>From zero to a <em>living profile</em> in five steps</>}>
         Everything happens in your browser. GitHub Actions takes over afterwards to keep it fresh.
       </SectionTitle>
       <ol className="steps">

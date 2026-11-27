@@ -215,7 +215,7 @@
 }
 
 .palette-item.active .palette-icon {
-  color: #fff;
+  color: var(--on-grad, #fff);
   background: var(--grad);
 }
 
@@ -315,7 +315,7 @@
   height: 36px;
   flex-shrink: 0;
   border-radius: 11px;
-  color: #fff;
+  color: var(--on-grad, #fff);
   background: var(--grad);
   box-shadow: 0 6px 16px -8px var(--glow-1);
   transition: transform 0.3s var(--ease-spring);
@@ -344,7 +344,7 @@
   text-transform: uppercase;
   padding: 1px 6px;
   border-radius: 999px;
-  color: #fff;
+  color: var(--on-grad, #fff);
   background: var(--grad);
 }
 
@@ -417,7 +417,52 @@
   width: 36px;
   height: 36px;
   border-radius: 12px;
-  color: #fff;
+  color: var(--on-grad, #fff);
   background: var(--grad);
   box-shadow: 0 8px 20px -10px var(--glow-1);
+}
+
+/* ---------------------------------------------------------------- layering fix
+   Glass panels (backdrop-filter) and the animated device frame form their own
+   stacking contexts and used to paint over the top bar, hiding its dropdowns
+   and tooltips and swallowing their clicks. Lift the bars above the workspace. */
+
+.topbar {
+  z-index: 30;
+}
+
+.preview-toolbar {
+  position: relative;
+  z-index: 6;
+}
+
+.template-menu {
+  left: 0;
+  right: auto;
+  width: min(380px, calc(100vw - 24px));
+  max-height: min(560px, calc(100vh - 80px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.template-menu button:focus-visible {
+  outline: none;
+  background: var(--bg-hover);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glow-1) 45%, transparent);
+}
+
+.template-trigger .flip {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 760px) {
+  /* The top bar is the containing block (backdrop-filter), so this spans its full width. */
+  .template-menu {
+    position: fixed;
+    top: calc(100% + 6px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: 70vh;
+  }
 }

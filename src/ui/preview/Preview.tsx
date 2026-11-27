@@ -21,10 +21,10 @@ const FRAME_CSS = `
   .rg-unit > :first-child { margin-top: 0 !important; }
   .rg-unit > :last-child { margin-bottom: 0 !important; }
   .selectable .rg-unit { cursor: pointer; }
-  .selectable .rg-unit:hover { outline-color: color-mix(in srgb, var(--glow-1, #8b6cff) 55%, transparent); }
-  .selectable .rg-unit[data-label]:hover::before { content: attr(data-label); position: absolute; top: -18px; left: -6px; z-index: 2; padding: 2px 8px; border-radius: 6px 6px 6px 0; font: 700 10.5px -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: .02em; color: #fff; background: linear-gradient(135deg, var(--glow-1, #8b6cff), var(--glow-2, #f778ba)); pointer-events: none; animation: tag .25s ease-out; }
-  .rg-unit.selected { outline: 2px solid var(--glow-1, #8b6cff); animation: spot 2.4s ease-in-out infinite; }
-  @keyframes spot { 0%, 100% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--glow-1, #8b6cff) 10%, transparent); } 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--glow-1, #8b6cff) 4%, transparent), 0 0 40px color-mix(in srgb, var(--glow-1, #8b6cff) 25%, transparent); } }
+  .selectable .rg-unit:hover { outline-color: color-mix(in srgb, var(--glow-1, #f0641e) 55%, transparent); }
+  .selectable .rg-unit[data-label]:hover::before { content: attr(data-label); position: absolute; top: -18px; left: -6px; z-index: 2; padding: 2px 8px; border-radius: 6px 6px 6px 0; font: 500 10.5px 'DM Mono', ui-monospace, monospace; letter-spacing: .06em; color: #2a1a10; background: var(--orange, #f0641e); box-shadow: inset 0 0 0 1.5px #2a1a10, 2px 2px 0 #2a1a10; pointer-events: none; animation: tag .25s ease-out; }
+  .rg-unit.selected { outline: 2px solid var(--glow-1, #f0641e); animation: spot 2.4s ease-in-out infinite; }
+  @keyframes spot { 0%, 100% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--glow-1, #f0641e) 10%, transparent); } 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--glow-1, #f0641e) 4%, transparent), 0 0 40px color-mix(in srgb, var(--glow-1, #f0641e) 25%, transparent); } }
   @keyframes tag { from { opacity: 0; transform: translateY(4px); } }
   @media (prefers-reduced-motion: reduce) { .rg-unit.selected, .rg-unit::before { animation: none !important; } }
   .markdown-body img { background-color: transparent; }

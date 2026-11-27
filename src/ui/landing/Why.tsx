@@ -7,57 +7,57 @@ const FEATURES: { icon: IconName; title: string; text: string; c1: string; c2: s
     icon: 'zap',
     title: 'Live data, your token',
     text: 'Real numbers from GitHub GraphQL with your own token, fetched straight from your browser. No backend, no shared rate limits.',
-    c1: '#8b6cff',
-    c2: '#f472b6',
+    c1: 'var(--orange)',
+    c2: 'var(--espresso)',
   },
   {
     icon: 'sparkles',
     title: 'Animated, image-only',
     text: 'Aurora banners, a 3D contribution city, a snake GIF, trophies and odometers — every section can be an animated SVG or GIF.',
-    c1: '#f472b6',
-    c2: '#fb923c',
+    c1: 'var(--mustard)',
+    c2: 'var(--espresso)',
   },
   {
     icon: 'clock',
     title: 'Refreshes every night',
     text: 'One click adds a GitHub Action that re-fetches data and re-renders the cards nightly. Quote of the day and seasonal effects included.',
-    c1: '#22c55e',
-    c2: '#14b8a6',
+    c1: 'var(--teal)',
+    c2: 'var(--cream)',
   },
   {
     icon: 'palette',
     title: 'Palette from your avatar',
     text: 'K-means pulls colours from your profile picture; the WCAG check fixes anything unreadable in light and dark mode.',
-    c1: '#f59e0b',
-    c2: '#ef4444',
+    c1: 'var(--cherry)',
+    c2: 'var(--cream)',
   },
   {
     icon: 'image',
     title: 'Cards you own',
     text: 'SVG cards are generated here and committed to your repo — no hot-linked services that rate-limit or go down.',
-    c1: '#3b82f6',
-    c2: '#22d3ee',
+    c1: 'var(--olive)',
+    c2: 'var(--cream)',
   },
   {
     icon: 'code',
     title: 'Visual ⇄ Markdown',
     text: 'Switch to raw Markdown at any time. Untouched blocks keep their settings, your edits become custom blocks — nothing is lost.',
-    c1: '#a855f7',
-    c2: '#6366f1',
+    c1: 'var(--orange-deep)',
+    c2: 'var(--cream)',
   },
   {
     icon: 'git',
     title: 'One-commit publishing',
     text: 'README, SVG & GIF assets, config and the workflow land in your <user>/<user> repository in a single commit.',
-    c1: '#10b981',
-    c2: '#84cc16',
+    c1: 'var(--teal)',
+    c2: 'var(--cream)',
   },
   {
     icon: 'shield',
     title: 'Private by design',
     text: 'Tokens stay in your browser — in memory, the tab, or AES-GCM encrypted — and are never written into the README or config.',
-    c1: '#64748b',
-    c2: '#818cf8',
+    c1: 'var(--espresso)',
+    c2: 'var(--cream)',
   },
 ];
 
@@ -84,7 +84,7 @@ function Mark({ value }: { value: boolean | 'partial' }) {
 export function Why() {
   return (
     <section id="why" className="land-section">
-      <SectionTitle icon="star" kicker="Why it’s different" title={<>Not another badge generator</>}>
+      <SectionTitle index={1} icon="star" kicker="Why it’s different" title={<>Not another <em>badge generator</em></>}>
         Most README generators paste static Markdown and hot-link third-party cards. This one is a studio: it renders the cards itself, from your
         live data, in your colours — and keeps them fresh.
       </SectionTitle>

@@ -2,7 +2,8 @@
 export function burst(origin?: { x: number; y: number }, count = 70) {
   if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   const styles = getComputedStyle(document.documentElement);
-  const colors = [styles.getPropertyValue('--glow-1').trim() || '#8b6cff', styles.getPropertyValue('--glow-2').trim() || '#f778ba', '#ffd166', '#3fcf8e', '#ffffff'];
+  const ink = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
+  const colors = [ink('--orange', '#f0641e'), ink('--mustard', '#eba535'), ink('--teal', '#2b7a72'), ink('--cherry', '#d4442f'), ink('--cream', '#fbf3e3')];
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('class', 'confetti-layer');

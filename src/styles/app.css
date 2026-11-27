@@ -1,45 +1,4 @@
-:root {
-  --bg: #0f1117;
-  --bg-elev: #161922;
-  --bg-elev-2: #1d212c;
-  --bg-hover: #242938;
-  --border: #2a2f3d;
-  --border-strong: #3a4154;
-  --text: #e6e8ef;
-  --text-muted: #9aa1b2;
-  --text-faint: #6b7286;
-  --accent: #8b6cff;
-  --accent-strong: #a48bff;
-  --accent-soft: rgba(139, 108, 255, 0.16);
-  --danger: #ff6b6b;
-  --success: #3fcf8e;
-  --warning: #f5b84b;
-  --radius: 8px;
-  --radius-lg: 12px;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, Consolas, monospace;
-  color-scheme: dark;
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) {
-    --bg: #f4f5f8;
-    --bg-elev: #ffffff;
-    --bg-elev-2: #f7f8fb;
-    --bg-hover: #eef0f6;
-    --border: #e1e4ec;
-    --border-strong: #cdd2de;
-    --text: #1d2130;
-    --text-muted: #5d6578;
-    --text-faint: #8a91a3;
-    --accent: #6d4cff;
-    --accent-strong: #5636e8;
-    --accent-soft: rgba(109, 76, 255, 0.1);
-    --shadow: 0 10px 30px rgba(20, 24, 40, 0.12);
-    color-scheme: light;
-  }
-}
+/* Colour, type and shape tokens live in theme.css (vintage modern retro). */
 
 * {
   box-sizing: border-box;

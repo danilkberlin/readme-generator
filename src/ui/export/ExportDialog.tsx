@@ -27,7 +27,7 @@ export function ExportDialog() {
   if (!state.open) return null;
   return (
     <Modal title="Export & publish" onClose={() => state.set({ open: false })}>
-      <Tabs value={state.tab} options={TABS} onChange={(tab) => state.set({ tab })} style={{ margin: '-6px -18px 16px', padding: '0 10px' }} />
+      <Tabs value={state.tab} options={TABS} onChange={(tab) => state.set({ tab })} style={{ margin: '0 0 16px' }} />
       <div className="tab-content" key={state.tab}>
       {state.tab === 'download' && <DownloadTab />}
       {state.tab === 'commit' && <CommitTab />}

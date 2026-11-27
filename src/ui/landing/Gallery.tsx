@@ -104,7 +104,7 @@ export function Gallery() {
   const ordered = [...TEMPLATES].filter((t) => t.id !== 'blank');
   return (
     <section id="templates" className="land-section">
-      <SectionTitle icon="layers" kicker="Templates" title="Start from something beautiful">
+      <SectionTitle index={2} icon="layers" kicker="Templates" title={<>Start from something <em>beautiful</em></>}>
         Every preview below is rendered live by the same engine as the editor, with sample data for @octocat. Pick one, then make it yours.
       </SectionTitle>
       <div className="tpl-grid">

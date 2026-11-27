@@ -3,6 +3,7 @@ import { useLive } from '../state/live';
 import { enterRaw, exitRaw } from '../state/raw';
 import { useDoc, useEditor } from '../state/store';
 import { Segmented } from './common/Segmented';
+import { ThemeToggle } from './common/ThemeToggle';
 import { useExport } from './export/exportState';
 import { Logo } from './fx/Logo';
 import { Icon } from './icons/Icon';
@@ -62,6 +63,7 @@ export function TopBar({ onCommand }: { onCommand?: () => void }) {
       />
       <span className="grow" />
       <LivePill />
+      <ThemeToggle />
       {onCommand && (
         <button type="button" className="btn ghost cmdk-btn" onClick={onCommand} data-tip="Command palette" aria-label="Open command palette">
           <Icon name="search" size={16} />
