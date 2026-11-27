@@ -6,7 +6,8 @@ import type { Block, Layout, ReadmeDoc } from './types';
 export interface Template {
   id: string;
   name: string;
-  emoji: string;
+  /** Icon name from the editor's SVG icon set. */
+  icon: string;
   description: string;
   /** Turn on the nightly GitHub Action when this template is applied. */
   nightly?: boolean;
@@ -23,7 +24,7 @@ export const TEMPLATES: Template[] = [
   {
     id: 'animated',
     name: 'Animated showcase',
-    emoji: '🎆',
+    icon: 'sparkles',
     description: 'Images & GIFs only — aurora hero, 3D city, snake GIF, trophies, carousel. Rebuilt nightly',
     nightly: true,
     build: (u) =>
@@ -58,7 +59,7 @@ export const TEMPLATES: Template[] = [
   {
     id: 'developer',
     name: 'Developer showcase',
-    emoji: '🚀',
+    icon: 'rocket',
     description: 'Banner, stack, stats side by side, contributions and projects',
     build: (u) =>
       doc(
@@ -81,7 +82,7 @@ export const TEMPLATES: Template[] = [
   {
     id: 'minimal',
     name: 'Minimal',
-    emoji: '🪶',
+    icon: 'feather',
     description: 'Just text, a short list and links',
     build: (u) =>
       doc(
@@ -98,7 +99,7 @@ export const TEMPLATES: Template[] = [
   {
     id: 'maintainer',
     name: 'Open-source maintainer',
-    emoji: '🧑‍🔧',
+    icon: 'wrench',
     description: 'Typing header, top repositories and activity',
     build: (u) =>
       doc(
@@ -118,7 +119,7 @@ export const TEMPLATES: Template[] = [
   {
     id: 'writer',
     name: 'Writer & blogger',
-    emoji: '✍️',
+    icon: 'pen',
     description: 'Latest posts, a quote and socials',
     build: (u) =>
       doc(
@@ -136,7 +137,7 @@ export const TEMPLATES: Template[] = [
   {
     id: 'data',
     name: 'Data scientist',
-    emoji: '📈',
+    icon: 'trendingUp',
     description: 'Python stack, language bars and WakaTime',
     build: (u) =>
       doc(
@@ -157,7 +158,7 @@ export const TEMPLATES: Template[] = [
   {
     id: 'neon',
     name: 'Neon terminal',
-    emoji: '🌃',
+    icon: 'zap',
     description: 'Animated neon cards, music and a random quote',
     build: (u) =>
       doc(
@@ -179,7 +180,7 @@ export const TEMPLATES: Template[] = [
   {
     id: 'blank',
     name: 'Blank',
-    emoji: '📄',
+    icon: 'file',
     description: 'Start from scratch',
     build: (u) => doc(u, [], 'github'),
   },

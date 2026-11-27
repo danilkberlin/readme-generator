@@ -10,13 +10,16 @@ import { exitRaw } from '../../state/raw';
 import { useDoc, useEditor } from '../../state/store';
 import { copyText, downloadFile } from '../common/download';
 import { Modal } from '../common/Modal';
+import { Icon } from '../icons/Icon';
+import { burst } from '../fx/confetti';
+import { Tabs, type TabOption } from '../common/Tabs';
 import { currentWorkflow, type ExportState, useExport } from './exportState';
 
-const TABS: { id: ExportState['tab']; label: string }[] = [
-  { id: 'download', label: 'Copy & download' },
-  { id: 'commit', label: 'Commit to GitHub' },
-  { id: 'action', label: 'GitHub Action' },
-  { id: 'config', label: 'Config file' },
+const TABS: TabOption<ExportState['tab']>[] = [
+  { id: 'download', label: 'Download', icon: 'download' },
+  { id: 'commit', label: 'Commit', icon: 'git' },
+  { id: 'action', label: 'Action', icon: 'zap' },
+  { id: 'config', label: 'Config', icon: 'settings' },
 ];
 
 export function ExportDialog() {
@@ -24,17 +27,13 @@ export function ExportDialog() {
   if (!state.open) return null;
   return (
     <Modal title="Export & publish" onClose={() => state.set({ open: false })}>
-      <div className="tabs" role="tablist" style={{ margin: '-6px -18px 16px', padding: '0 10px' }}>
-        {TABS.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={state.tab === t.id} onClick={() => state.set({ tab: t.id })}>
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <Tabs value={state.tab} options={TABS} onChange={(tab) => state.set({ tab })} style={{ margin: '-6px -18px 16px', padding: '0 10px' }} />
+      <div className="tab-content" key={state.tab}>
       {state.tab === 'download' && <DownloadTab />}
       {state.tab === 'commit' && <CommitTab />}
       {state.tab === 'action' && <ActionTab />}
       {state.tab === 'config' && <ConfigTab />}
+      </div>
     </Modal>
   );
 }
@@ -56,7 +55,7 @@ function DataWarnings() {
   if (source !== 'sample' || assets.length === 0) return null;
   return (
     <div className="hint warn">
-      ⚠ Generated SVG cards currently contain <strong>sample data</strong>.{' '}
+      <Icon name="alert" size={15} /> Generated SVG cards currently contain <strong>sample data</strong>.{' '}
       {doc.username ? 'Live data has not loaded yet.' : 'Enter your GitHub username first.'}{' '}
       <button
         type="button"
@@ -96,18 +95,26 @@ function DownloadTab() {
           onClick={async () => {
             await copyText(result.markdown);
             notify('Markdown copied to clipboard');
+            burst();
           }}
         >
-          📋 Copy Markdown
+          <Icon name="clipboard" size={16} /> Copy Markdown
         </button>
         <button type="button" className="btn" onClick={() => downloadFile('README.md', result.markdown, 'text/markdown')}>
-          ⬇ README.md
+          <Icon name="download" size={16} /> README.md
         </button>
         <button type="button" className="btn" onClick={() => downloadFile(`${doc.username || 'profile'}-readme.zip`, zipFiles(files()), 'application/zip')}>
-          📦 Bundle (.zip)
+          <Icon name="layers" size={16} /> Bundle (.zip)
         </button>
       </div>
-      <p className="faint small">The bundle contains README.md, SVG assets, {CONFIG_PATH} (to edit again later){useExport.getState().includeWorkflow ? ` and ${WORKFLOW_PATH}` : ''}.</p>
+      <div className="bundle-map">
+        {['README.md', 'assets/readme/', CONFIG_PATH, ...(useExport.getState().includeWorkflow ? [WORKFLOW_PATH] : [])].map((f, i) => (
+          <span key={f} className="bundle-file" style={{ '--i': i } as React.CSSProperties}>
+            <Icon name={f.endsWith('/') ? 'folder' : f.endsWith('.md') ? 'file' : f.endsWith('.yml') ? 'zap' : 'settings'} size={13} />
+            {f}
+          </span>
+        ))}
+      </div>
       <pre className="code-preview">{result.markdown}</pre>
     </>
   );
@@ -153,7 +160,9 @@ function CommitTab() {
           Sign in by adding a GitHub token: a <strong>fine-grained token</strong> with <em>Contents: Read and write</em> on your{' '}
           <code>&lt;username&gt;/&lt;username&gt;</code> repository (plus <em>Workflows: write</em> to add the Action).
         </p>
-        <p className="faint small">A static site can’t keep an OAuth client secret, so the token never leaves your browser and is sent only to api.github.com.</p>
+        <p className="faint small row">
+          <Icon name="shield" size={14} /> The token never leaves your browser except to api.github.com
+        </p>
         <button
           type="button"
           className="btn primary"
@@ -188,6 +197,7 @@ function CommitTab() {
       });
       setOutcome(res);
       notify(res.status === 'committed' ? `Committed to ${owner}/${repo}` : 'Nothing changed — repository is up to date');
+      if (res.status === 'committed') burst();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -213,7 +223,11 @@ function CommitTab() {
           <input id="c-repo" className="input" value={repo} onChange={(e) => setRepo(e.target.value.trim())} />
         </div>
       </div>
-      {!isProfileRepo && <p className="faint small">Profile READMEs live in a repo named exactly like your username.</p>}
+      {!isProfileRepo && (
+        <p className="faint small row">
+          <Icon name="info" size={14} /> Profile READMEs live in a repo named exactly like your username
+        </p>
+      )}
       <div className="field">
         <label htmlFor="c-msg">Commit message</label>
         <input id="c-msg" className="input" value={message} onChange={(e) => setMessage(e.target.value)} />
@@ -240,10 +254,10 @@ function CommitTab() {
           ))}
         </ul>
       </details>
-      {error && <div className="hint error">✖ {error}</div>}
+      {error && <div className="hint error"><Icon name="alert" size={15} /> {error}</div>}
       {outcome && (
         <div className="hint">
-          {outcome.status === 'committed' ? '✅ Committed' : 'ℹ️ No changes'}
+          <Icon name={outcome.status === 'committed' ? 'check' : 'info'} size={15} /> {outcome.status === 'committed' ? 'Committed' : 'No changes'}
           {outcome.createdRepo ? ' (repository created)' : ''} —{' '}
           <a href={outcome.url} target="_blank" rel="noreferrer">
             open on GitHub
@@ -265,9 +279,23 @@ function ActionTab() {
   const preset = SCHEDULES.some((s) => s.value === exp.cron) ? exp.cron : 'custom';
   return (
     <>
-      <p className="muted" style={{ marginTop: 0 }}>
-        A workflow in your profile repo that re-fetches API data and rebuilds README.md and the SVG cards from <code>{CONFIG_PATH}</code>.
-      </p>
+      <div className="flow-diagram" aria-label="Nightly rebuild flow">
+        {(
+          [
+            ['clock', 'Schedule'],
+            ['database', 'Fetch APIs'],
+            ['image', 'Render SVG & GIF'],
+            ['git', 'Commit'],
+          ] as const
+        ).map(([icon, label], i) => (
+          <span key={label} className="flow-step" style={{ '--i': i } as React.CSSProperties}>
+            <span className="flow-icon">
+              <Icon name={icon} size={16} />
+            </span>
+            {label}
+          </span>
+        ))}
+      </div>
       <div className="row wrap" style={{ alignItems: 'flex-end' }}>
         <div className="field" style={{ flex: 1, minWidth: 180 }}>
           <label htmlFor="a-schedule">Schedule</label>
@@ -304,7 +332,7 @@ function ActionTab() {
         <input type="checkbox" checked={exp.includeWorkflow} onChange={(e) => exp.set({ includeWorkflow: e.target.checked })} />
       </label>
       {error ? (
-        <div className="hint error">✖ {error}</div>
+        <div className="hint error"><Icon name="alert" size={15} /> {error}</div>
       ) : (
         <>
           <div className="export-actions">
@@ -316,10 +344,10 @@ function ActionTab() {
                 notify('Workflow copied');
               }}
             >
-              📋 Copy YAML
+              <Icon name="clipboard" size={16} /> Copy YAML
             </button>
             <button type="button" className="btn" onClick={() => downloadFile('update-readme.yml', yaml!, 'text/yaml')}>
-              ⬇ update-readme.yml
+              <Icon name="download" size={16} /> update-readme.yml
             </button>
           </div>
           <div className="hint">
@@ -374,16 +402,15 @@ function ConfigTab() {
 
   return (
     <>
-      <p className="muted" style={{ marginTop: 0 }}>
-        The config describes blocks, style and palette — never tokens. Commit it as <code>{CONFIG_PATH}</code> to edit again later and to let the
-        GitHub Action rebuild the README.
+      <p className="faint small row" style={{ marginTop: 0 }}>
+        <Icon name="shield" size={14} /> Blocks, style and palette — never tokens
       </p>
       <div className="export-actions">
         <button type="button" className="btn primary" onClick={() => downloadFile('readme.config.json', json, 'application/json')}>
-          ⬇ Download config
+          <Icon name="download" size={16} /> Download config
         </button>
         <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
-          ⬆ Load from file
+          <Icon name="upload" size={16} /> Load from file
         </button>
         <button type="button" className="btn" disabled={busy || !doc.username} onClick={loadFromRepo}>
           {busy ? 'Loading…' : `Load from ${doc.username || '<user>'}/${doc.username || '<user>'}`}

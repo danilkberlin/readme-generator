@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { TEMPLATES } from '../core/templates';
 import { exitRaw } from '../state/raw';
 import { useEditor } from '../state/store';
+import { Icon } from './icons/Icon';
+import { burst } from './fx/confetti';
 import { useExport } from './export/exportState';
 
 export function TemplateMenu() {
@@ -18,12 +20,13 @@ export function TemplateMenu() {
   return (
     <div className="relative" ref={ref}>
       <button type="button" className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>
-        Templates ▾
+        <Icon name="layers" /> Templates <Icon name="chevronDown" size={14} />
       </button>
       {open && (
-        <div className="menu" role="menu" style={{ left: 0, right: 'auto' }}>
-          {TEMPLATES.map((t) => (
+        <div className="menu template-menu" role="menu" style={{ left: 0, right: 'auto' }}>
+          {TEMPLATES.map((t, i) => (
             <button
+              style={{ '--i': i } as React.CSSProperties}
               key={t.id}
               type="button"
               role="menuitem"
@@ -31,15 +34,22 @@ export function TemplateMenu() {
                 exitRaw();
                 const { history, load, notify } = useEditor.getState();
                 load(t.build(history.present.username));
+                burst();
                 if (t.nightly) useExport.getState().set({ includeWorkflow: true, cron: '0 3 * * *' });
                 notify(t.nightly ? `“${t.name}” applied — the nightly GitHub Action is included in commit & bundle` : `Template “${t.name}” applied — undo with ⌘Z`);
                 setOpen(false);
               }}
             >
-              <span>
-                {t.emoji} {t.name}
+              <span className="menu-icon">
+                <Icon name={t.icon} size={17} />
               </span>
-              <small>{t.description}</small>
+              <span className="menu-text">
+                <span className="menu-title">
+                  {t.name}
+                  {t.nightly && <span className="menu-badge">nightly</span>}
+                </span>
+                <small>{t.description}</small>
+              </span>
             </button>
           ))}
         </div>

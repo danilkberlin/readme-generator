@@ -1,0 +1,236 @@
+/* =====================================================================
+   Settings panel & form controls
+   ===================================================================== */
+
+.settings-panel {
+  animation: panel-in 0.45s var(--ease-out) both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+.settings-head {
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c1) 14%, transparent), transparent 70%);
+}
+
+.settings-head .tile-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  animation: head-icon 0.6s var(--ease-spring) both;
+}
+
+@keyframes head-icon {
+  from {
+    transform: scale(0.4) rotate(-20deg);
+    opacity: 0;
+  }
+}
+
+.settings-title {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.settings-title strong {
+  font-size: 14px;
+}
+
+.settings-title span {
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--c1) 70%, var(--text-faint));
+}
+
+.layout-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.layout-row .field {
+  margin-bottom: 8px;
+}
+
+.field-label-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.field-label-row label,
+.field-label-row .field-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.divider-glow {
+  height: 1px;
+  margin: 10px 0 16px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c1, var(--glow-1)) 50%, transparent), transparent);
+}
+
+.field {
+  animation: field-in 0.4s var(--ease-out) both;
+}
+
+.settings-panel .field:nth-child(n) {
+  animation-delay: 0.05s;
+}
+
+@keyframes field-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ---------------------------------------------------------------- switch */
+
+.switch {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev-2);
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.switch:hover {
+  border-color: var(--border-strong);
+}
+
+.switch input {
+  width: 38px;
+  height: 22px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: background 0.3s;
+}
+
+.switch input::after {
+  width: 18px;
+  height: 18px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 0.4s var(--ease-spring),
+    width 0.2s;
+}
+
+.switch input:active::after {
+  width: 22px;
+}
+
+.switch input:checked {
+  background: var(--grad);
+  box-shadow:
+    0 0 14px -2px color-mix(in srgb, var(--glow-1) 80%, transparent),
+    inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.switch input:checked::after {
+  transform: translateX(16px);
+}
+
+.switch input:checked:active::after {
+  transform: translateX(12px);
+}
+
+/* ---------------------------------------------------------------- range */
+
+input[type='range'] {
+  appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--glow-1), var(--glow-2));
+  outline: none;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--glow-1);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--glow-1) 25%, transparent);
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-spring);
+}
+
+input[type='range']::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--glow-1);
+}
+
+/* ---------------------------------------------------------------- list & chips */
+
+.list-item {
+  border-radius: 12px;
+  background: var(--bg-elev-2);
+  border-color: var(--border);
+  animation: field-in 0.35s var(--ease-out) both;
+}
+
+.list-item-head {
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chip {
+  background: color-mix(in srgb, var(--bg-solid) 60%, transparent);
+  border-color: var(--border-strong);
+  animation: chip-in 0.3s var(--ease-spring) both;
+}
+
+@keyframes chip-in {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+.suggestions {
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-solid) 94%, transparent);
+  box-shadow: var(--shadow);
+  animation: field-in 0.2s var(--ease-out);
+}
+
+select.select {
+  appearance: none;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239aa1b2' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-panel,
+  .settings-head .tile-icon,
+  .field,
+  .list-item,
+  .chip {
+    animation: none !important;
+  }
+}

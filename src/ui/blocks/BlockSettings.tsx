@@ -1,22 +1,25 @@
 import { getBlockMeta } from '../../core/blocks/definitions';
 import type { Align, Column, Size } from '../../core/types';
 import { useDoc, useEditor } from '../../state/store';
+import { FieldLabel } from '../common/FieldLabel';
+import { Segmented, type SegmentOption } from '../common/Segmented';
 import { FieldControl } from '../fields/FieldControl';
+import { Icon } from '../icons/Icon';
 
-const ALIGNS: { value: Align; label: string }[] = [
-  { value: 'left', label: '⇤ Left' },
-  { value: 'center', label: '↔ Center' },
-  { value: 'right', label: 'Right ⇥' },
+const ALIGNS: SegmentOption<Align>[] = [
+  { value: 'left', label: 'Align left', icon: 'alignLeft', iconOnly: true },
+  { value: 'center', label: 'Center', icon: 'alignCenter', iconOnly: true },
+  { value: 'right', label: 'Align right', icon: 'alignRight', iconOnly: true },
 ];
-const SIZES: { value: Size; label: string }[] = [
+const SIZES: SegmentOption<Size>[] = [
   { value: 'sm', label: 'S' },
   { value: 'md', label: 'M' },
   { value: 'lg', label: 'L' },
 ];
-const COLUMNS: { value: Column; label: string }[] = [
-  { value: 'full', label: 'Full width' },
-  { value: 'left', label: 'Left' },
-  { value: 'right', label: 'Right' },
+const COLUMNS: SegmentOption<Column>[] = [
+  { value: 'full', label: 'Full width', icon: 'fullWidth', iconOnly: true },
+  { value: 'left', label: 'Left column', icon: 'alignLeft', iconOnly: true },
+  { value: 'right', label: 'Right column', icon: 'alignRight', iconOnly: true },
 ];
 
 export function BlockSettings() {
@@ -28,56 +31,43 @@ export function BlockSettings() {
   const meta = getBlockMeta(block.type);
 
   return (
-    <aside className="panel right" aria-label="Block settings">
-      <div className="panel-header">
-        <span>{meta.icon}</span>
-        <span>{meta.label}</span>
+    <aside className={`panel right settings-panel cat-${meta.category}`} aria-label="Block settings" key={block.id}>
+      <div className="panel-header settings-head">
+        <span className="tile-icon">
+          <Icon name={meta.icon} size={17} />
+        </span>
+        <div className="settings-title">
+          <strong>{meta.label}</strong>
+          <span>{meta.category}</span>
+        </div>
         <span className="spacer" />
-        <button type="button" className="btn ghost sm danger" onClick={() => removeBlock(block.id)}>
-          Delete
+        <button type="button" className="btn ghost icon danger" data-tip="Delete block" aria-label="Delete block" onClick={() => removeBlock(block.id)}>
+          <Icon name="trash" size={16} />
         </button>
-        <button type="button" className="btn ghost icon" aria-label="Close settings" onClick={() => select(null)}>
-          ✕
+        <button type="button" className="btn ghost icon" data-tip="Close" aria-label="Close settings" onClick={() => select(null)}>
+          <Icon name="close" />
         </button>
       </div>
       <div className="panel-body">
-        <div className="field">
-          <span className="field-label">Alignment</span>
-          <div className="segmented full">
-            {ALIGNS.map((a) => (
-              <button key={a.value} type="button" aria-pressed={block.align === a.value} onClick={() => updateBlock(block.id, { align: a.value })}>
-                {a.label}
-              </button>
-            ))}
+        <div className="layout-row">
+          <div className="field">
+            <FieldLabel label="Align" help={doc.style.layout === 'centered' ? 'Centered layout centers left-aligned blocks' : undefined} />
+            <Segmented label="Alignment" size="sm" value={block.align} options={ALIGNS} onChange={(align) => updateBlock(block.id, { align })} />
           </div>
-          {doc.style.layout === 'centered' && block.align === 'left' && <span className="help">Centered layout centers left-aligned blocks.</span>}
+          {meta.sizable && (
+            <div className="field">
+              <FieldLabel label="Size" />
+              <Segmented label="Size" size="sm" value={block.size} options={SIZES} onChange={(size) => updateBlock(block.id, { size })} />
+            </div>
+          )}
+          {doc.style.layout === 'two-column' && (
+            <div className="field">
+              <FieldLabel label="Column" help="Neighbouring left/right blocks sit side by side" />
+              <Segmented label="Column" size="sm" value={block.column} options={COLUMNS} onChange={(column) => updateBlock(block.id, { column })} />
+            </div>
+          )}
         </div>
-        {meta.sizable && (
-          <div className="field">
-            <span className="field-label">Size</span>
-            <div className="segmented full">
-              {SIZES.map((s) => (
-                <button key={s.value} type="button" aria-pressed={block.size === s.value} onClick={() => updateBlock(block.id, { size: s.value })}>
-                  {s.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-        {doc.style.layout === 'two-column' && (
-          <div className="field">
-            <span className="field-label">Column</span>
-            <div className="segmented full">
-              {COLUMNS.map((c) => (
-                <button key={c.value} type="button" aria-pressed={block.column === c.value} onClick={() => updateBlock(block.id, { column: c.value })}>
-                  {c.label}
-                </button>
-              ))}
-            </div>
-            <span className="help">Neighbouring left/right blocks are placed side by side.</span>
-          </div>
-        )}
-        <hr style={{ border: 0, borderTop: '1px solid var(--border)', margin: '14px 0' }} />
+        <div className="divider-glow" />
         {meta.fields.map((field) => (
           <FieldControl
             key={field.key}

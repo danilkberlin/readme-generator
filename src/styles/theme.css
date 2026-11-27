@@ -1,0 +1,305 @@
+/* =====================================================================
+   Design system v2 — glass panels, palette-driven glow, motion tokens
+   ===================================================================== */
+
+@property --angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  --glow-1: #8b6cff;
+  --glow-2: #f778ba;
+  --bg: #05060b;
+  --bg-elev: rgba(14, 17, 28, 0.66);
+  --bg-elev-2: rgba(255, 255, 255, 0.035);
+  --bg-hover: rgba(255, 255, 255, 0.075);
+  --bg-solid: #0d1018;
+  --border: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #eef0f8;
+  --text-muted: #a2a9bf;
+  --text-faint: #6c738c;
+  --accent: color-mix(in srgb, var(--glow-1) 70%, #8b6cff);
+  --accent-strong: color-mix(in srgb, var(--glow-1) 60%, #ffffff);
+  --accent-soft: color-mix(in srgb, var(--glow-1) 16%, transparent);
+  --grad: linear-gradient(135deg, var(--glow-1), var(--glow-2));
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --glass: blur(20px) saturate(150%);
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --bg: #eef0f7;
+    --bg-elev: rgba(255, 255, 255, 0.7);
+    --bg-elev-2: rgba(20, 24, 40, 0.035);
+    --bg-hover: rgba(20, 24, 40, 0.06);
+    --bg-solid: #ffffff;
+    --border: rgba(20, 24, 40, 0.09);
+    --border-strong: rgba(20, 24, 40, 0.18);
+    --text: #141826;
+    --text-muted: #555d72;
+    --text-faint: #8a91a6;
+    --accent: color-mix(in srgb, var(--glow-1) 75%, #5b3df5);
+    --accent-strong: color-mix(in srgb, var(--glow-1) 70%, #000000);
+    --shadow: 0 18px 50px rgba(30, 36, 70, 0.14), 0 2px 8px rgba(30, 36, 70, 0.08);
+  }
+}
+
+body {
+  background: var(--bg);
+  letter-spacing: -0.005em;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--glow-1) 40%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* ---------------------------------------------------------------- backdrop */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+}
+
+.blob {
+  position: absolute;
+  contain: strict;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  opacity: 0.9;
+  will-change: transform;
+}
+
+.b1 {
+  left: -20vmax;
+  top: -25vmax;
+  background: radial-gradient(circle, color-mix(in srgb, var(--glow-1) 55%, transparent), transparent 62%);
+  animation: drift-a 28s var(--ease-out) infinite alternate;
+}
+
+.b2 {
+  right: -25vmax;
+  top: 5vmax;
+  background: radial-gradient(circle, color-mix(in srgb, var(--glow-2) 45%, transparent), transparent 60%);
+  animation: drift-b 34s var(--ease-out) infinite alternate;
+}
+
+.b3 {
+  left: 25vmax;
+  bottom: -40vmax;
+  background: radial-gradient(circle, color-mix(in srgb, color-mix(in srgb, var(--glow-1) 50%, var(--glow-2)) 32%, transparent), transparent 60%);
+  animation: drift-c 40s var(--ease-out) infinite alternate;
+}
+
+@keyframes drift-a {
+  to {
+    transform: translate(18vmax, 10vmax) scale(1.15);
+  }
+}
+@keyframes drift-b {
+  to {
+    transform: translate(-14vmax, 16vmax) scale(0.9);
+  }
+}
+@keyframes drift-c {
+  to {
+    transform: translate(-10vmax, -14vmax) scale(1.1);
+  }
+}
+
+.tech-grid {
+  position: absolute;
+  inset: 0;
+}
+
+.scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 160px;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--glow-1) 7%, transparent), transparent);
+  will-change: transform;
+  animation: scan 11s linear infinite;
+}
+
+@keyframes scan {
+  from {
+    transform: translateY(-160px);
+  }
+  to {
+    transform: translateY(110vh);
+  }
+}
+
+.spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 30%), color-mix(in srgb, var(--glow-1) 14%, transparent), transparent 60%);
+  transition: background 0.1s;
+}
+
+.grain {
+  position: absolute;
+  inset: -50%;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------------------------------------------------------------- glass surfaces */
+
+.panel,
+.topbar,
+.preview-toolbar {
+  background: var(--bg-elev);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+}
+
+.panel {
+  border-color: var(--border);
+}
+
+/* Gradient hairline that slowly rotates around a surface */
+.glow-border {
+  position: relative;
+  isolation: isolate;
+}
+
+.glow-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--angle), transparent 0deg, var(--glow-1) 60deg, transparent 140deg, var(--glow-2) 230deg, transparent 320deg);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spin-angle 6s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes spin-angle {
+  to {
+    --angle: 360deg;
+  }
+}
+
+/* Cursor-reactive sheen for cards: set --x/--y via CSS only (fallback center) */
+.sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.09) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--ease-out);
+  pointer-events: none;
+}
+
+.sheen:hover::after {
+  transform: translateX(120%);
+}
+
+/* ---------------------------------------------------------------- base controls refresh */
+
+.btn {
+  border-radius: var(--radius);
+  background: var(--bg-elev-2);
+  border-color: var(--border);
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s var(--ease-spring),
+    box-shadow 0.25s;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn.primary {
+  background: var(--grad);
+  border-color: transparent;
+  color: #fff;
+  box-shadow:
+    0 6px 24px -6px color-mix(in srgb, var(--glow-1) 70%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--grad);
+  border-color: transparent;
+  box-shadow:
+    0 10px 30px -6px color-mix(in srgb, var(--glow-1) 85%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.input,
+.select,
+.textarea {
+  background: color-mix(in srgb, var(--bg-solid) 70%, transparent);
+  border-color: var(--border);
+  border-radius: var(--radius);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.25s;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: color-mix(in srgb, var(--glow-1) 70%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--glow-1) 18%, transparent);
+}
+
+.hint {
+  background: color-mix(in srgb, var(--bg-solid) 55%, transparent);
+  border-radius: var(--radius);
+}
+
+.preview-scroll {
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text) 10%, transparent) 1px, transparent 0) 0 0 / 22px 22px,
+    transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob,
+  .scanline,
+  .glow-border::before {
+    animation: none !important;
+  }
+}

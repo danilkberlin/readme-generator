@@ -1,5 +1,7 @@
 import type { Field, FieldContext } from '../../core/blocks/definitions';
 import type { BlockProps } from '../../core/types';
+import { Icon } from '../icons/Icon';
+import { FieldLabel } from '../common/FieldLabel';
 import { TechPicker } from './TechPicker';
 
 interface Props {
@@ -14,21 +16,19 @@ export function FieldControl({ field, props, ctx, onChange, idPrefix }: Props) {
   if (field.showIf && !field.showIf(props, ctx)) return null;
   const id = `${idPrefix}-${field.key}`;
   const value = props[field.key];
-  const help = field.help ? <span className="help">{field.help}</span> : null;
 
   switch (field.kind) {
     case 'text':
       return (
         <div className="field">
-          <label htmlFor={id}>{field.label}</label>
+          <FieldLabel htmlFor={id} label={field.label} help={field.help} />
           <input id={id} className="input" value={typeof value === 'string' ? value : ''} placeholder={field.placeholder} onChange={(e) => onChange(field.key, e.target.value, true)} />
-          {help}
         </div>
       );
     case 'textarea':
       return (
         <div className="field">
-          <label htmlFor={id}>{field.label}</label>
+          <FieldLabel htmlFor={id} label={field.label} help={field.help} />
           <textarea
             id={id}
             className={`textarea${field.monospace ? ' mono' : ''}`}
@@ -38,13 +38,12 @@ export function FieldControl({ field, props, ctx, onChange, idPrefix }: Props) {
             onChange={(e) => onChange(field.key, e.target.value, true)}
             spellCheck={!field.monospace}
           />
-          {help}
         </div>
       );
     case 'number':
       return (
         <div className="field">
-          <label htmlFor={id}>{field.label}</label>
+          <FieldLabel htmlFor={id} label={field.label} help={field.help} />
           <input
             id={id}
             type="number"
@@ -60,13 +59,12 @@ export function FieldControl({ field, props, ctx, onChange, idPrefix }: Props) {
               onChange(field.key, clamped, true);
             }}
           />
-          {help}
         </div>
       );
     case 'select':
       return (
         <div className="field">
-          <label htmlFor={id}>{field.label}</label>
+          <FieldLabel htmlFor={id} label={field.label} help={field.help} />
           <select id={id} className="select" value={typeof value === 'string' ? value : ''} onChange={(e) => onChange(field.key, e.target.value)}>
             {field.options.map((o) => (
               <option key={o.value} value={o.value}>
@@ -74,7 +72,6 @@ export function FieldControl({ field, props, ctx, onChange, idPrefix }: Props) {
               </option>
             ))}
           </select>
-          {help}
         </div>
       );
     case 'toggle':
@@ -87,9 +84,8 @@ export function FieldControl({ field, props, ctx, onChange, idPrefix }: Props) {
     case 'tech':
       return (
         <div className="field">
-          <span className="field-label">{field.label}</span>
+          <FieldLabel label={field.label} help={field.help} />
           <TechPicker value={Array.isArray(value) ? (value as string[]) : []} onChange={(next) => onChange(field.key, next)} />
-          {help}
         </div>
       );
     case 'list': {
@@ -104,7 +100,7 @@ export function FieldControl({ field, props, ctx, onChange, idPrefix }: Props) {
       };
       return (
         <div className="field">
-          <span className="field-label">{field.label}</span>
+          <FieldLabel label={field.label} help={field.help} />
           {items.map((item, index) => (
             <div key={index} className="list-item">
               <div className="list-item-head">
@@ -113,13 +109,13 @@ export function FieldControl({ field, props, ctx, onChange, idPrefix }: Props) {
                 </span>
                 <span className="row">
                   <button type="button" className="btn ghost sm" aria-label="Move up" disabled={index === 0} onClick={() => move(index, index - 1)}>
-                    ↑
+                    <Icon name="chevronDown" size={14} style={{ transform: 'rotate(180deg)' }} />
                   </button>
                   <button type="button" className="btn ghost sm" aria-label="Move down" disabled={index === items.length - 1} onClick={() => move(index, index + 1)}>
-                    ↓
+                    <Icon name="chevronDown" size={14} />
                   </button>
                   <button type="button" className="btn ghost sm danger" aria-label={`Remove ${field.itemLabel}`} onClick={() => setItems(items.filter((_, i) => i !== index))}>
-                    ✕
+                    <Icon name="trash" size={14} />
                   </button>
                 </span>
               </div>
@@ -136,9 +132,8 @@ export function FieldControl({ field, props, ctx, onChange, idPrefix }: Props) {
             </div>
           ))}
           <button type="button" className="btn sm" onClick={() => setItems([...items, field.newItem()])}>
-            + Add {field.itemLabel}
+            <Icon name="plus" size={14} /> Add {field.itemLabel}
           </button>
-          {help}
         </div>
       );
     }
