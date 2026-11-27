@@ -1,6 +1,7 @@
 import { useEditor } from '../state/store';
 import { BlockSettings } from './blocks/BlockSettings';
 import { Toast } from './common/Toast';
+import { Backdrop } from './fx/Backdrop';
 import { ExportDialog } from './export/ExportDialog';
 import { useShortcuts } from './common/useShortcuts';
 import { LeftPanel } from './LeftPanel';
@@ -13,6 +14,8 @@ export function App() {
   const selectedId = useEditor((s) => s.selectedId);
   const mode = useEditor((s) => s.mode);
   return (
+    <>
+    <Backdrop />
     <div className="app">
       <TopBar />
       <div className={`workspace${selectedId && mode === 'visual' ? '' : ' no-right'}`}>
@@ -23,5 +26,6 @@ export function App() {
       <ExportDialog />
       <Toast />
     </div>
+    </>
   );
 }
