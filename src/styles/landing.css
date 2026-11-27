@@ -152,3 +152,171 @@
     animation: none !important;
   }
 }
+
+/* ---------------------------------------------------------------- hero stage */
+
+.hero-stage {
+  position: relative;
+  width: 100%;
+  margin-top: 56px;
+  display: flex;
+  justify-content: center;
+  perspective: 1600px;
+  animation: rise 1s var(--ease-out) 0.35s both;
+}
+
+.hero-window {
+  position: relative;
+  z-index: 2;
+  width: min(820px, 100%);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0d1117;
+  --frame-bar: #161b22;
+  --frame-text: #9198a1;
+  box-shadow:
+    0 50px 100px -30px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 120px -30px color-mix(in srgb, var(--glow-1) 70%, transparent);
+  transform: rotateX(8deg);
+  transform-origin: 50% 0;
+  transition: transform 0.8s var(--ease-out);
+}
+
+.hero-stage:hover .hero-window {
+  transform: rotateX(0deg);
+}
+
+.hero-readme {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px 26px;
+  max-height: 560px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 75%, transparent);
+  mask-image: linear-gradient(180deg, #000 75%, transparent);
+}
+
+.hero-readme img {
+  width: 100%;
+  display: block;
+}
+
+.float-card {
+  position: absolute;
+  z-index: 3;
+  border-radius: 14px;
+  box-shadow:
+    0 30px 60px -20px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+  translate: calc((var(--mx, 50vw) - 50vw) * var(--depth)) calc((var(--my, 50vh) - 50vh) * var(--depth));
+  transition: translate 0.4s var(--ease-out);
+}
+
+.float-a {
+  --depth: -0.03;
+  width: 300px;
+  left: -40px;
+  top: 40px;
+  animation: float-a 7s ease-in-out infinite;
+}
+
+.float-b {
+  --depth: 0.025;
+  width: 330px;
+  right: -50px;
+  top: 10px;
+  animation: float-b 8s ease-in-out infinite;
+}
+
+.float-c {
+  --depth: -0.02;
+  width: 320px;
+  left: -60px;
+  bottom: 30px;
+  animation: float-b 9s ease-in-out infinite reverse;
+}
+
+.float-d {
+  --depth: 0.035;
+  width: 340px;
+  right: -30px;
+  bottom: 70px;
+  animation: float-a 6.5s ease-in-out infinite reverse;
+}
+
+@keyframes float-a {
+  0%,
+  100% {
+    transform: rotate(-6deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-4deg) translateY(-14px);
+  }
+}
+
+@keyframes float-b {
+  0%,
+  100% {
+    transform: rotate(5deg) translateY(0);
+  }
+  50% {
+    transform: rotate(3deg) translateY(-12px);
+  }
+}
+
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 40px;
+}
+
+.hero-stat {
+  display: grid;
+  justify-items: center;
+  min-width: 120px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  animation: rise 0.7s var(--ease-out) both;
+  animation-delay: calc(0.5s + var(--i) * 80ms);
+}
+
+.hero-stat strong {
+  font: 850 30px var(--font);
+  letter-spacing: -0.03em;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-stat span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+@media (max-width: 1100px) {
+  .float-card {
+    display: none;
+  }
+  .hero-window {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-stage,
+  .float-card,
+  .hero-stat {
+    animation: none !important;
+  }
+}
