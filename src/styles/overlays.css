@@ -286,3 +286,138 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* ---------------------------------------------------------------- template menu */
+
+.template-menu {
+  width: 380px;
+  padding: 6px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg-solid) 94%, transparent);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  animation: modal-in 0.35s var(--ease-spring);
+  transform-origin: top left;
+}
+
+.template-menu button {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  animation: row-in 0.35s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 35ms);
+}
+
+.menu-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  color: #fff;
+  background: var(--grad);
+  box-shadow: 0 6px 16px -8px var(--glow-1);
+  transition: transform 0.3s var(--ease-spring);
+}
+
+.template-menu button:hover .menu-icon {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.menu-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.menu-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.menu-badge {
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--grad);
+}
+
+/* ---------------------------------------------------------------- export visuals */
+
+.bundle-map {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 6px;
+}
+
+.bundle-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 600 11.5px var(--mono);
+  border: 1px solid var(--border);
+  background: var(--bg-elev-2);
+  animation: chip-in 0.4s var(--ease-spring) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+.bundle-file .ico {
+  color: var(--accent-strong);
+}
+
+.flow-diagram {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 16px;
+}
+
+.flow-step {
+  position: relative;
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  animation: chip-in 0.45s var(--ease-spring) both;
+  animation-delay: calc(var(--i) * 120ms);
+}
+
+.flow-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: calc(50% + 22px);
+  right: calc(-50% + 22px);
+  height: 2px;
+  background: linear-gradient(90deg, var(--glow-1) 40%, transparent 0) 0 0 / 10px 2px repeat-x;
+  animation: flow-dash 0.8s linear infinite;
+}
+
+@keyframes flow-dash {
+  to {
+    background-position: 10px 0;
+  }
+}
+
+.flow-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--grad);
+  box-shadow: 0 8px 20px -10px var(--glow-1);
+}

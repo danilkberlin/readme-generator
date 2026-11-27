@@ -23,9 +23,10 @@ export function TemplateMenu() {
         <Icon name="layers" /> Templates <Icon name="chevronDown" size={14} />
       </button>
       {open && (
-        <div className="menu" role="menu" style={{ left: 0, right: 'auto' }}>
-          {TEMPLATES.map((t) => (
+        <div className="menu template-menu" role="menu" style={{ left: 0, right: 'auto' }}>
+          {TEMPLATES.map((t, i) => (
             <button
+              style={{ '--i': i } as React.CSSProperties}
               key={t.id}
               type="button"
               role="menuitem"
@@ -39,10 +40,16 @@ export function TemplateMenu() {
                 setOpen(false);
               }}
             >
-              <span className="menu-title">
-                <Icon name={t.icon} /> {t.name}
+              <span className="menu-icon">
+                <Icon name={t.icon} size={17} />
               </span>
-              <small>{t.description}</small>
+              <span className="menu-text">
+                <span className="menu-title">
+                  {t.name}
+                  {t.nightly && <span className="menu-badge">nightly</span>}
+                </span>
+                <small>{t.description}</small>
+              </span>
             </button>
           ))}
         </div>
