@@ -1,5 +1,6 @@
 /** Fetches everything the document needs from open APIs. Shared by the editor and the CLI. */
 import { fetchPosts } from './api/feeds';
+import { fetchAvatarDataUri } from './api/avatar';
 import { fetchEvents } from './api/events';
 import { fetchGitHub } from './api/github';
 import { fetchIcons } from './api/icons';
@@ -28,6 +29,7 @@ export function liveDataKey(doc: ReadmeDoc, tokens: Tokens): string {
     if (b.type === 'githubStats') parts.push(p.includePrivate === true);
     if (b.type === 'techStack') parts.push(p.display, p.items);
     if (b.type === 'activity') parts.push(b.id);
+    if (b.type === 'header') parts.push(p.bannerShape);
   }
   return JSON.stringify(parts);
 }
@@ -118,6 +120,14 @@ export async function fetchLiveData(doc: ReadmeDoc, tokens: Tokens, ctx: FetchCo
       fetchEvents(username, tokens.github, ctx)
         .then((events) => void (data.events = events))
         .catch((e) => void errors.push(`Activity: ${errorMessage(e)}`)),
+    );
+  }
+  const needsAvatar = visible(doc, 'header').some((b) => b.props.bannerShape === 'deck' && b.props.variant !== 'text');
+  if (needsAvatar && data.profile?.avatarUrl && data.source !== 'sample') {
+    jobs.push(
+      fetchAvatarDataUri(data.profile.avatarUrl, ctx)
+        .then((uri) => void (data.avatarDataUri = uri))
+        .catch((e) => void errors.push(`Avatar: ${errorMessage(e)}`)),
     );
   }
   jobs.push(

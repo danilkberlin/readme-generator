@@ -115,8 +115,11 @@ export function typewriter(o: {
   anchor?: 'start' | 'middle';
   charMs?: number;
   holdMs?: number;
+  /** `block` draws a terminal-style block caret instead of a thin bar. */
+  caret?: 'bar' | 'block';
 }): { svg: string; css: string } {
   const lines = o.lines.length ? o.lines : [' '];
+  const caretW = o.caret === 'block' ? o.fontSize * 0.55 : Math.max(2, o.fontSize * 0.09);
   const cw = o.fontSize * MONO_CHAR;
   const charMs = o.charMs ?? 70;
   const hold = o.holdMs ?? 1600;
@@ -143,7 +146,7 @@ export function typewriter(o: {
     start += slots[i];
     return `<g class="${name}g"><clipPath id="${name}c"><rect class="${name}r" x="${x0.toFixed(1)}" y="${o.y - o.fontSize}" height="${o.fontSize * 1.4}" width="${Math.max(1, w).toFixed(1)}"/></clipPath>
       <text x="${x0.toFixed(1)}" y="${o.y}" clip-path="url(#${name}c)" fill="${o.color}" style="font:500 ${o.fontSize}px ${MONO}" xml:space="preserve">${escapeXml(line)}</text>
-      <rect class="${name}k" x="${(x0 + 1).toFixed(1)}" y="${o.y - o.fontSize * 0.85}" width="${Math.max(2, o.fontSize * 0.09).toFixed(1)}" height="${o.fontSize * 1.05}" fill="${o.caretColor ?? o.color}"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect></g>`;
+      <rect class="${name}k" x="${(x0 + (o.caret === 'block' ? 3 : 1)).toFixed(1)}" y="${o.y - o.fontSize * 0.85}" width="${caretW.toFixed(1)}" height="${o.fontSize * 1.05}" fill="${o.caretColor ?? o.color}"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect></g>`;
   });
   return { svg: parts.join(''), css: css.join('\n') };
 }

@@ -1,0 +1,22 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest';
+import { deckHeroSvg, moonIcon } from './deckHero';
+
+const style = { palette: { primary: '#e5484d', accent: '#ff8a65', background: '#141111', text: '#ece7e6' }, radius: 16, animations: true };
+const valid = (xml: string) => new DOMParser().parseFromString(xml, 'image/svg+xml').getElementsByTagName('parsererror').length === 0;
+
+describe('deck hero', () => {
+  it('renders valid SVG with initials or an embedded avatar', () => {
+    const base = { name: 'A <B> & C', roles: ['Dev'], now: new Date('2026-11-27T08:00:00Z'), timeZone: 'Europe/Berlin', initials: 'AB' };
+    expect(valid(deckHeroSvg(base, style))).toBe(true);
+    const withAvatar = deckHeroSvg({ ...base, avatar: 'data:image/png;base64,iVBORw0KGgo=' }, style);
+    expect(withAvatar).toContain('<image href="data:image/png;base64');
+    expect(valid(withAvatar)).toBe(true);
+    expect(deckHeroSvg(base, style)).toContain('Good morning · Friday, 27 Nov 2026');
+  });
+
+  it('draws a mostly lit moon when gibbous', () => {
+    // waning gibbous: outer arc on the left (sweep 0), terminator bulging right (sweep 0)
+    expect(moonIcon(10, 10, 5, new Date('2026-11-27T00:00:00Z'), '#fff', '#000')).toMatch(/A5 5 0 0 0 10 15 A[\d.]+ 5 0 0 0 10 5Z/);
+  });
+});

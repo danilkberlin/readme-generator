@@ -26,6 +26,7 @@ import { donutSvg, orbitSvg } from '../svg/languages';
 import { radarSvg } from '../svg/radar';
 import { currentSeason, footerSvg, heroSvg, type HeroShape, seasonalOverlay } from '../svg/hero';
 import { quoteOfTheDay } from '../quotes';
+import { deckHeroSvg } from '../svg/deckHero';
 import { parseScript, postRowSvg, terminalSvg, type TermLine } from '../svg/terminal';
 import { fillPlaceholders, stripMarkdown } from './placeholders';
 import { getTech, SOCIALS, socialUrl } from './catalog';
@@ -49,7 +50,7 @@ import { renderTemplate } from './template';
 type Renderer = (block: Block, ctx: RenderContext) => string;
 
 /** Section title: Markdown heading, or an animated heading image in image-only mode. */
-const HERO_SHAPES: HeroShape[] = ['aurora', 'particles', 'glitch', 'typewriter', 'matrix'];
+const HERO_SHAPES: HeroShape[] = ['aurora', 'particles', 'glitch', 'typewriter', 'matrix', 'deck'];
 
 const imageMode = (ctx: RenderContext) => ctx.style.textMode === 'images';
 
@@ -110,7 +111,19 @@ const header: Renderer = (block, ctx) => {
       alt: `${greeting} ${name}`.trim(),
       width: '100%',
       render: (style) =>
-        heroSvg(
+        heroShape === 'deck'
+          ? deckHeroSvg(
+              {
+                name,
+                roles: lines.length ? lines : [subtitle || 'Software engineer'],
+                now: ctx.now,
+                timeZone: str(p.timeZone, 'UTC'),
+                avatar: ctx.live.avatarDataUri,
+                initials: name.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase() || '?',
+              },
+              style,
+            )
+          : heroSvg(
           { shape: heroShape, greeting, name, subtitle, typingLines: lines, align: block.align, seed: `${ctx.username}:${block.id}`, overlay: seasonalOverlay(season, 1200, 280, block.id) },
           style,
         ),
