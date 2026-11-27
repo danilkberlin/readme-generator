@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLive } from '../state/live';
 import { useExport } from './export/exportState';
+import { TemplateMenu } from './TemplateMenu';
 import { enterRaw, exitRaw } from '../state/raw';
 import { useDoc, useEditor } from '../state/store';
 
@@ -32,6 +33,7 @@ export function TopBar() {
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         />
       </label>
+      <TemplateMenu />
       <div className="row">
         <button type="button" className="btn ghost icon" title="Undo (⌘Z)" aria-label="Undo" disabled={!canUndo || mode === 'raw'} onClick={undo}>
           ↶
