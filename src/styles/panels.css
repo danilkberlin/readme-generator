@@ -452,3 +452,22 @@
     transform: none !important;
   }
 }
+
+/* Long labels must never widen grid columns (narrow screens). */
+.workspace > *,
+.panel,
+.block-item .meta {
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    padding: 8px 12px;
+  }
+  .username input {
+    width: 110px;
+  }
+  .preview-toolbar {
+    padding: 8px 10px;
+  }
+}
