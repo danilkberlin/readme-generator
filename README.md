@@ -78,6 +78,17 @@ Open the app at `#/` for the start page: what the project does and why it is dif
 (rendered by the real engine — click one to preview it full size or load it into the editor), a five-step guide, keyboard
 shortcuts and an FAQ. The editor lives at `#/editor`; the logo in its top bar leads back home.
 
+## Look and feel
+
+The editor and the start page share a vintage modern retro style built around burnt orange:
+
+- **Inks.** Burnt orange, with mustard, teal and cherry as supporting colours.
+- **Surfaces.** Cream paper or dark espresso, ink outlines and hard offset shadows instead of blur.
+- **Type.** Fraunces display headings, DM Sans for the interface and DM Mono for code. The fonts are bundled with the app, so they load without third-party requests.
+- **Motion.** A slowly turning sunburst behind the editor, and a striped sun that sets behind the start-page preview, plus crossed marquee ribbons and a spinning text badge on the start page.
+- **Theme.** The interface follows the system theme. The sun/moon button in the top bar switches between paper and espresso and remembers your choice.
+- **README palette.** The Vintage palette and theme give your README the same look.
+
 ## Getting started
 
 ```bash
