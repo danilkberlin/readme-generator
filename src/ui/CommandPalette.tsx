@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BLOCKS } from '../core/blocks/definitions';
 import { TEMPLATES } from '../core/templates';
 import { applyTheme, THEME_PRESETS } from '../core/themes';
+import { navigate } from '../state/route';
 import { getGenerated } from '../state/generated';
 import { useLive } from '../state/live';
 import { enterRaw, exitRaw } from '../state/raw';
@@ -49,6 +50,7 @@ function buildCommands(close: () => void): Command[] {
     { id: 'tab-blocks', group: 'Actions', label: 'Go to Blocks', icon: 'blocks', run: act(() => s().setLeftTab('blocks')) },
     { id: 'tab-style', group: 'Actions', label: 'Go to Style', icon: 'palette', run: act(() => s().setLeftTab('style')) },
     { id: 'tab-data', group: 'Actions', label: 'Go to Data & tokens', icon: 'database', run: act(() => s().setLeftTab('data')) },
+    { id: 'docs', group: 'Actions', label: 'Open documentation', icon: 'book', hint: 'Guides and live reference', run: act(() => navigate('docs')) },
     ...BLOCKS.map(
       (b): Command => ({
         id: `add-${b.type}`,

@@ -175,6 +175,15 @@ export function HowTo() {
           ))}
         </div>
       </div>
+      <div className="docs-cta reveal">
+        <div>
+          <h3>Want the details?</h3>
+          <p>Nine short guides cover every panel, token permissions, the GitHub Action, the CLI and the config format.</p>
+        </div>
+        <a className="btn primary lg" href="#/docs">
+          <Icon name="book" size={18} /> Read the docs
+        </a>
+      </div>
     </section>
   );
 }
