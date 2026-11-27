@@ -24,3 +24,17 @@ describe('animated showcase template', () => {
     expect(assets.filter((a) => a.path.endsWith('.svg')).length).toBeGreaterThan(15);
   });
 });
+
+describe('command deck template', () => {
+  it('is image-only, uses the crimson palette and renders valid deck cards', () => {
+    const t = TEMPLATES.find((x) => x.id === 'deck')!;
+    const doc = t.build('octocat');
+    expect(doc.style.palettes.dark.primary).toBe('#e5484d');
+    const { markdown, assets } = generate(doc, sampleLiveData('octocat'), { now: new Date('2026-11-27T03:00:00Z') });
+    expect(visibleText(markdown)).toBe('');
+    const names = assets.map((a) => a.path);
+    for (const kind of ['hero-deck', 'board', 'contrib-deck', 'heartbeat', 'clock', 'footer', 'pill-0']) {
+      expect(names.some((n) => n.includes(`/${kind}-`)), kind).toBe(true);
+    }
+  });
+});

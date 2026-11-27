@@ -36,6 +36,9 @@ export const PALETTE_PRESETS: PalettePair[] = [
   { id: 'dracula', name: 'Dracula', light: p('#bd93f9', '#ff79c6', '#282a36', '#f8f8f2'), dark: p('#bd93f9', '#ff79c6', '#282a36', '#f8f8f2') },
   { id: 'nord', name: 'Nord', light: p('#5e81ac', '#bf616a', '#eceff4', '#2e3440'), dark: p('#88c0d0', '#b48ead', '#2e3440', '#eceff4') },
   { id: 'pastel', name: 'Pastel', light: p('#7b61c9', '#e0699b', '#fbf7ff', '#3d3553'), dark: p('#cbb7ff', '#ffb3cf', '#1f1b2b', '#ece6ff') },
+  { id: 'crimson', name: 'Crimson', light: p('#c4262e', '#d9482f', '#fbf6f4', '#2a1f1d'), dark: p('#e5484d', '#ff8a65', '#141111', '#ece7e6') },
+  { id: 'amber', name: 'Amber CRT', light: p('#a15c07', '#c2410c', '#fffbeb', '#292524'), dark: p('#f5b83d', '#ffcf70', '#120f08', '#f3e9d2') },
+  { id: 'sakura', name: 'Sakura', light: p('#c2417a', '#d0558f', '#fff7fa', '#3b2730'), dark: p('#f472b6', '#f9a8d4', '#1a1216', '#f5e9ef') },
 ];
 
 export const THEME_PRESETS: ThemePreset[] = [
@@ -50,6 +53,9 @@ export const THEME_PRESETS: ThemePreset[] = [
   { id: 'dracula', name: 'Dracula', description: 'The classic purple dark theme', paletteId: 'dracula', badgeStyle: 'for-the-badge', radius: 8, animations: false },
   { id: 'nord', name: 'Nord', description: 'Arctic, north-bluish palette', paletteId: 'nord', badgeStyle: 'flat-square', radius: 8, animations: false },
   { id: 'pastel', name: 'Pastel', description: 'Soft lilac and pink', paletteId: 'pastel', badgeStyle: 'flat', radius: 16, animations: true },
+  { id: 'crimson', name: 'Crimson', description: 'Command deck: warm darks and a hot red accent', paletteId: 'crimson', badgeStyle: 'for-the-badge', radius: 16, animations: true },
+  { id: 'amber', name: 'Amber CRT', description: 'Phosphor amber on near-black', paletteId: 'amber', badgeStyle: 'flat-square', radius: 12, animations: true },
+  { id: 'sakura', name: 'Sakura', description: 'Cherry-blossom pinks', paletteId: 'sakura', badgeStyle: 'flat', radius: 16, animations: true },
 ];
 
 export const getPalettePreset = (id: string) => PALETTE_PRESETS.find((x) => x.id === id) ?? PALETTE_PRESETS[0];
