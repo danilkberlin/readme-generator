@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { enterRaw, exitRaw } from '../state/raw';
 import { useDoc, useEditor } from '../state/store';
 
 export function TopBar() {
@@ -6,7 +7,7 @@ export function TopBar() {
   const mode = useEditor((s) => s.mode);
   const canUndo = useEditor((s) => s.history.past.length > 0);
   const canRedo = useEditor((s) => s.history.future.length > 0);
-  const { undo, redo, setMode, setUsername } = useEditor.getState();
+  const { undo, redo, setUsername } = useEditor.getState();
   const [username, setLocal] = useState(doc.username);
 
   useEffect(() => setLocal(doc.username), [doc.username]);
@@ -38,10 +39,10 @@ export function TopBar() {
         </button>
       </div>
       <div className="segmented" role="group" aria-label="Editor mode">
-        <button type="button" aria-pressed={mode === 'visual'} onClick={() => setMode('visual')}>
+        <button type="button" aria-pressed={mode === 'visual'} onClick={exitRaw}>
           Visual
         </button>
-        <button type="button" aria-pressed={mode === 'raw'} onClick={() => setMode('raw')}>
+        <button type="button" aria-pressed={mode === 'raw'} onClick={enterRaw}>
           Markdown
         </button>
       </div>

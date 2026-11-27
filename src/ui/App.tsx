@@ -1,26 +1,23 @@
-import { useGenerated } from '../state/generated';
 import { useEditor } from '../state/store';
 import { BlockSettings } from './blocks/BlockSettings';
 import { Toast } from './common/Toast';
 import { useShortcuts } from './common/useShortcuts';
 import { LeftPanel } from './LeftPanel';
+import { PreviewPane } from './preview/PreviewPane';
+import { RawEditor } from './preview/RawEditor';
 import { TopBar } from './TopBar';
 
 export function App() {
   useShortcuts();
   const selectedId = useEditor((s) => s.selectedId);
-  const { markdown } = useGenerated();
+  const mode = useEditor((s) => s.mode);
   return (
     <div className="app">
       <TopBar />
-      <div className={`workspace${selectedId ? '' : ' no-right'}`}>
+      <div className={`workspace${selectedId && mode === 'visual' ? '' : ' no-right'}`}>
         <LeftPanel />
-        <main className="center">
-          <pre className="mono" style={{ margin: 0, padding: 16, overflow: 'auto', whiteSpace: 'pre-wrap' }}>
-            {markdown}
-          </pre>
-        </main>
-        {selectedId && <BlockSettings />}
+        <main className="center">{mode === 'raw' ? <RawEditor /> : <PreviewPane />}</main>
+        {selectedId && mode === 'visual' && <BlockSettings />}
       </div>
       <Toast />
     </div>

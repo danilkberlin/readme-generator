@@ -35,7 +35,7 @@ function onColor(a: string, b: string): string {
 export function bannerSvg(o: BannerOptions, style: CardStyle): string {
   const { palette, animations, radius } = style;
   const w = 1200;
-  const h = o.shape === 'minimal' ? 200 : 240;
+  const h = o.shape === 'minimal' ? 200 : o.shape === 'wave' ? 260 : 240;
   const x = o.align === 'left' ? 70 : o.align === 'right' ? w - 70 : w / 2;
   const anchor = o.align === 'left' ? 'start' : o.align === 'right' ? 'end' : 'middle';
   const minimal = o.shape === 'minimal';
@@ -46,8 +46,8 @@ export function bannerSvg(o: BannerOptions, style: CardStyle): string {
   let background: string;
   if (o.shape === 'wave') {
     background = `
-  <path fill="url(#g)" d="M0 0H1200V170C1080 215 960 225 840 198S600 128 480 140 240 220 120 214 0 180 0 180Z">
-    ${animations ? '<animate attributeName="d" dur="8s" repeatCount="indefinite" values="M0 0H1200V170C1080 215 960 225 840 198S600 128 480 140 240 220 120 214 0 180 0 180Z;M0 0H1200V190C1080 170 960 150 840 170S600 210 480 200 240 150 120 165 0 200 0 200Z;M0 0H1200V170C1080 215 960 225 840 198S600 128 480 140 240 220 120 214 0 180 0 180Z"/>' : ''}
+  <path fill="url(#g)" d="M0 0H1200V200C1080 245 960 252 840 228S600 186 480 194 240 248 120 242 0 212 0 212Z">
+    ${animations ? '<animate attributeName="d" dur="8s" repeatCount="indefinite" values="M0 0H1200V200C1080 245 960 252 840 228S600 186 480 194 240 248 120 242 0 212 0 212Z;M0 0H1200V218C1080 200 960 186 840 200S600 236 480 230 240 190 120 200 0 226 0 226Z;M0 0H1200V200C1080 245 960 252 840 228S600 186 480 194 240 248 120 242 0 212 0 212Z"/>' : ''}
   </path>`;
   } else if (o.shape === 'gradient') {
     background = `<rect x="0" y="0" width="${w}" height="${h}" rx="${radius * 2}" fill="url(#g)" />`;
@@ -56,7 +56,7 @@ export function bannerSvg(o: BannerOptions, style: CardStyle): string {
   <rect x="${anchor === 'middle' ? w / 2 - 60 : anchor === 'start' ? x : x - 120}" y="${h - 46}" width="120" height="5" rx="2.5" fill="${palette.accent}" />`;
   }
 
-  const textY = o.shape === 'wave' ? 70 : minimal ? 64 : 82;
+  const textY = o.shape === 'wave' ? 62 : minimal ? 64 : 82;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${escapeXml(`${o.greeting} ${o.name}`)}">
   <title>${escapeXml(`${o.greeting} ${o.name}`.trim())}</title>
   <defs>
