@@ -72,6 +72,12 @@ to your `<username>/<username>` repository — with a GitHub Action that keeps i
 - Generate a GitHub Action that rebuilds the README on a schedule (nightly, hourly, weekly or custom cron)
 - Save/load the setup as `.readme/config.json` — from a file or directly from your profile repo
 
+## Start page
+
+Open the app at `#/` for the start page: what the project does and why it is different, a live gallery of every template
+(rendered by the real engine — click one to preview it full size or load it into the editor), a five-step guide, keyboard
+shortcuts and an FAQ. The editor lives at `#/editor`; the logo in its top bar leads back home.
+
 ## Getting started
 
 ```bash
