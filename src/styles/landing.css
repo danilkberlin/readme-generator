@@ -1,0 +1,154 @@
+/* =====================================================================
+   Start page
+   ===================================================================== */
+
+.landing {
+  position: relative;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+.landing > :not(.backdrop) {
+  position: relative;
+  z-index: 1;
+}
+
+.land-nav {
+  position: sticky !important;
+  top: 0;
+  z-index: 20 !important;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px clamp(16px, 4vw, 48px);
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  border-bottom: 1px solid var(--border);
+}
+
+.land-nav .brand {
+  color: inherit;
+  text-decoration: none;
+}
+
+.land-links {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.land-link {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+
+.land-link:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+.land-main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 40px) 80px;
+}
+
+.land-hero {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: clamp(56px, 10vh, 110px) 0 40px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font: 700 12px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--glow-1) 35%, transparent);
+  animation: rise 0.7s var(--ease-out) both;
+}
+
+.land-hero h1 {
+  margin: 22px 0 16px;
+  font-size: clamp(38px, 6.4vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 850;
+  animation: rise 0.8s var(--ease-out) 0.08s both;
+}
+
+.grad-text {
+  background: linear-gradient(90deg, var(--glow-1), var(--glow-2), var(--glow-1));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer-text 6s linear infinite;
+}
+
+.lead {
+  max-width: 680px;
+  margin: 0 0 28px;
+  font-size: clamp(16px, 1.6vw, 19px);
+  line-height: 1.6;
+  color: var(--text-muted);
+  animation: rise 0.8s var(--ease-out) 0.16s both;
+}
+
+.hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  animation: rise 0.8s var(--ease-out) 0.24s both;
+}
+
+.btn.lg {
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 12px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@media (max-width: 860px) {
+  .land-links {
+    display: none;
+  }
+  .land-nav {
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyebrow,
+  .land-hero h1,
+  .lead,
+  .hero-ctas,
+  .grad-text {
+    animation: none !important;
+  }
+}

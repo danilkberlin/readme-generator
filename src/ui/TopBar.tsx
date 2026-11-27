@@ -21,13 +21,13 @@ export function TopBar({ onCommand }: { onCommand?: () => void }) {
 
   return (
     <header className="topbar">
-      <div className="brand">
+      <a className="brand" href="#/" data-tip="Start page" aria-label="Back to the start page">
         <Logo />
         <div className="wordmark">
           <strong>README</strong>
           <span>dev·editor</span>
         </div>
-      </div>
+      </a>
       <label className="username" data-tip="Your GitHub username">
         <Icon name="git" size={16} />
         <span className="username-prefix">github.com/</span>
