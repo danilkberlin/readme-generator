@@ -58,6 +58,9 @@ export function Faq({ hasWork }: { hasWork: boolean }) {
           <button type="button" className="land-link" onClick={() => navigate('editor')}>
             Editor
           </button>
+          <a className="land-link" href="#/docs">
+            <Icon name="book" size={14} /> Docs
+          </a>
           <a className="land-link" href="https://github.com/danilkberlin/readme-generator" target="_blank" rel="noreferrer">
             <Icon name="git" size={14} /> Source
           </a>

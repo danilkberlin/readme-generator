@@ -1,15 +1,12 @@
-import { navigate } from '../../state/route';
 import { KEYS, storage } from '../../state/storage';
 import { Backdrop } from '../fx/Backdrop';
-import { Logo } from '../fx/Logo';
-import { ThemeToggle } from '../common/ThemeToggle';
-import { Icon } from '../icons/Icon';
 import { Hero } from './Hero';
 import { useReveal } from './useReveal';
 import { Faq } from './Faq';
 import { Gallery } from './Gallery';
 import { HowTo } from './HowTo';
 import { Marquee } from './Marquee';
+import { SiteNav } from './SiteNav';
 import { Why } from './Why';
 
 const NAV = [
@@ -29,26 +26,16 @@ export function Landing() {
   return (
     <div className="landing">
       <Backdrop brand />
-      <nav className="land-nav">
-        <a className="brand" href="#/" aria-label="README dev·editor home">
-          <Logo />
-          <div className="wordmark">
-            <strong>README</strong>
-            <span>dev·editor</span>
-          </div>
+      <SiteNav hasWork={hasWork}>
+        {NAV.map((n) => (
+          <button key={n.href} type="button" className="land-link" onClick={() => scrollToSection(n.href.slice(1))}>
+            {n.label}
+          </button>
+        ))}
+        <a className="land-link" href="#/docs">
+          Docs
         </a>
-        <div className="land-links">
-          {NAV.map((n) => (
-            <button key={n.href} type="button" className="land-link" onClick={() => scrollToSection(n.href.slice(1))}>
-              {n.label}
-            </button>
-          ))}
-        </div>
-        <ThemeToggle />
-        <button type="button" className="btn primary" onClick={() => navigate('editor')}>
-          <Icon name="rocket" size={16} /> {hasWork ? 'Continue editing' : 'Open editor'}
-        </button>
-      </nav>
+      </SiteNav>
 
       <main className="land-main">
         <Hero hasWork={hasWork} />

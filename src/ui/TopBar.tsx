@@ -63,9 +63,12 @@ export function TopBar({ onCommand }: { onCommand?: () => void }) {
       />
       <span className="grow" />
       <LivePill />
+      <a className="btn ghost icon docs-btn" href="#/docs" data-tip="Documentation" data-tip-pos="left" aria-label="Open the documentation">
+        <Icon name="book" />
+      </a>
       <ThemeToggle />
       {onCommand && (
-        <button type="button" className="btn ghost cmdk-btn" onClick={onCommand} data-tip="Command palette" aria-label="Open command palette">
+        <button type="button" className="btn ghost cmdk-btn" onClick={onCommand} data-tip="Command palette" data-tip-pos="left" aria-label="Open command palette">
           <Icon name="search" size={16} />
           <kbd>⌘K</kbd>
         </button>

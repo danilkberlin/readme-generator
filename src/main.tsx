@@ -17,6 +17,7 @@ import './styles/data.css';
 import './styles/overlays.css';
 import './styles/landing.css';
 import './styles/retro.css';
+import './styles/docs.css';
 import { applyStoredUiTheme } from './ui/common/ThemeToggle';
 import { Root } from './ui/Root';
 
