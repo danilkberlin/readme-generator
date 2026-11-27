@@ -3,6 +3,7 @@ import { TEMPLATES } from '../core/templates';
 import { exitRaw } from '../state/raw';
 import { useEditor } from '../state/store';
 import { Icon } from './icons/Icon';
+import { burst } from './fx/confetti';
 import { useExport } from './export/exportState';
 
 export function TemplateMenu() {
@@ -32,6 +33,7 @@ export function TemplateMenu() {
                 exitRaw();
                 const { history, load, notify } = useEditor.getState();
                 load(t.build(history.present.username));
+                burst();
                 if (t.nightly) useExport.getState().set({ includeWorkflow: true, cron: '0 3 * * *' });
                 notify(t.nightly ? `“${t.name}” applied — the nightly GitHub Action is included in commit & bundle` : `Template “${t.name}” applied — undo with ⌘Z`);
                 setOpen(false);

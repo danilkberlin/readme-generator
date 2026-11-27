@@ -56,8 +56,8 @@ export function Backdrop() {
           </mask>
         </defs>
         <rect width="100%" height="100%" fill="url(#bg-grid)" mask="url(#bg-mask)" />
-        <rect className="scanline" width="100%" height="140" fill="url(#bg-grid)" mask="url(#bg-mask)" />
       </svg>
+      <div className="scanline" />
       <div className="spotlight" ref={spot} />
       <div className="grain" />
     </div>

@@ -11,6 +11,7 @@ import { useDoc, useEditor } from '../../state/store';
 import { copyText, downloadFile } from '../common/download';
 import { Modal } from '../common/Modal';
 import { Icon } from '../icons/Icon';
+import { burst } from '../fx/confetti';
 import { currentWorkflow, type ExportState, useExport } from './exportState';
 
 const TABS: { id: ExportState['tab']; label: string }[] = [
@@ -97,6 +98,7 @@ function DownloadTab() {
           onClick={async () => {
             await copyText(result.markdown);
             notify('Markdown copied to clipboard');
+            burst();
           }}
         >
           <Icon name="clipboard" size={16} /> Copy Markdown
@@ -189,6 +191,7 @@ function CommitTab() {
       });
       setOutcome(res);
       notify(res.status === 'committed' ? `Committed to ${owner}/${repo}` : 'Nothing changed — repository is up to date');
+      if (res.status === 'committed') burst();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
