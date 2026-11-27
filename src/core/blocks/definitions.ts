@@ -217,7 +217,7 @@ export const BLOCKS: BlockMeta[] = [
       { kind: 'text', key: 'cardTitle', label: 'Card title', placeholder: 'Most used languages' },
       { kind: 'number', key: 'count', label: 'Languages to show', min: 2, max: 12 },
       { kind: 'select', key: 'colors', label: 'Bar colors', options: opt(['language', 'Language colors'], ['palette', 'Palette gradient']), showIf: (_, ctx) => ctx.cardMode === 'svg' },
-      { kind: 'select', key: 'layout', label: 'Layout', options: opt(['compact', 'Compact (stacked bar)'], ['bars', 'Bars']) },
+      { kind: 'select', key: 'layout', label: 'Layout', options: opt(['orbit', '🪐 Orbiting planets'], ['donut', '🍩 Animated donut'], ['compact', 'Compact (stacked bar)'], ['bars', 'Bars']) },
       { kind: 'text', key: 'exclude', label: 'Exclude languages', placeholder: 'HTML, CSS' },
     ],
   },

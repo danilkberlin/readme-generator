@@ -21,6 +21,7 @@ import { headingSvg } from '../svg/heading';
 import { marqueeSvg, techGridSvg } from '../svg/showcase';
 import { activitySvg } from '../svg/activity';
 import { carouselSvg } from '../svg/carousel';
+import { donutSvg, orbitSvg } from '../svg/languages';
 import { parseScript, postRowSvg, terminalSvg, type TermLine } from '../svg/terminal';
 import { fillPlaceholders, stripMarkdown } from './placeholders';
 import { getTech, SOCIALS, socialUrl } from './catalog';
@@ -226,7 +227,22 @@ const topLanguages: Renderer = (block, ctx) => {
   const p = block.props;
   const count = num(p.count, 6);
   const exclude = str(p.exclude).split(',');
-  const layout = str(p.layout) === 'bars' ? 'bars' : 'compact';
+  const rawLayout = str(p.layout);
+  if (rawLayout === 'donut' || rawLayout === 'orbit') {
+    const title = str(p.cardTitle) || 'Most used languages';
+    const langs = (style: { palette: { primary: string; accent: string } }) =>
+      pickLanguages(ctx.live.languages ?? [], count, exclude, str(p.colors) === 'palette' ? { from: style.palette.primary, to: style.palette.accent } : undefined);
+    return joinBlocks(
+      sectionTitle(block, ctx),
+      svgAsset(ctx, {
+        name: assetName(block, `languages-${rawLayout}`),
+        alt: title,
+        width: sizeWidth(block.size, 860),
+        render: (style) => (rawLayout === 'donut' ? donutSvg(title, langs(style), style) : orbitSvg(title, langs(style), style)),
+      }),
+    );
+  }
+  const layout = rawLayout === 'bars' ? 'bars' : 'compact';
   const title = str(p.cardTitle) || 'Most used languages';
   const image = card(ctx, {
     name: assetName(block, 'languages'),
