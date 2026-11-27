@@ -17,7 +17,12 @@ export type BlockType =
   | 'customApi'
   | 'markdown'
   | 'divider'
-  | 'terminal';
+  | 'terminal'
+  | 'yearStats'
+  | 'streak'
+  | 'rhythm'
+  | 'trophies'
+  | 'level';
 
 export type Align = 'left' | 'center' | 'right';
 export type Size = 'sm' | 'md' | 'lg';

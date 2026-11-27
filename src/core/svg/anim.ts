@@ -69,13 +69,12 @@ export function odometer(o: {
 }): { svg: string; css: string } {
   const fs = o.fontSize;
   const cw = fs * 0.62;
-  const lh = Math.round(fs * 1.2);
+  const lh = Math.round(fs * 1.45);
   const chars = [...o.value];
   const widths = chars.map((ch) => (/\d/.test(ch) ? cw : cw * 0.45));
   const width = widths.reduce((a, b) => a + b, 0);
   const x0 = o.anchor === 'middle' ? o.x - width / 2 : o.anchor === 'end' ? o.x - width : o.x;
   const offsets = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0));
-  const top = o.y - fs;
   const css: string[] = [];
   const cols = chars
     .map((ch, i) => {
@@ -95,7 +94,7 @@ export function odometer(o: {
     })
     .join('');
   const svg = `<g clip-path="url(#${o.id}c)" fill="${o.color}" style="font:${o.weight ?? 700} ${fs}px ${o.font ?? FONT}">
-    <clipPath id="${o.id}c"><rect x="${(x0 - 2).toFixed(1)}" y="${(top - fs * 0.15).toFixed(1)}" width="${(width + 4).toFixed(1)}" height="${(fs * 1.35).toFixed(1)}"/></clipPath>
+    <clipPath id="${o.id}c"><rect x="${(x0 - 2).toFixed(1)}" y="${(o.y - fs * 0.92).toFixed(1)}" width="${(width + 4).toFixed(1)}" height="${(fs * 1.16).toFixed(1)}"/></clipPath>
     ${cols}
   </g>`;
   return { svg, css: css.join('\n') };

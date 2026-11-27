@@ -14,6 +14,8 @@ import {
   type StatsOptions,
 } from '../svg/cards';
 import type { Block, BlockType, GitHubStats, LanguageStat, RepoInfo } from '../types';
+import { level, monthTotals, streaks, trophies, weekdayTotals } from '../metrics';
+import { levelSvg, rhythmSvg, streakSvg, trophiesSvg, yearStatsSvg } from '../svg/gamify';
 import { citySvg, snakeSvg, waveHeatmapSvg } from '../svg/graph';
 import { headingSvg } from '../svg/heading';
 import { parseScript, postRowSvg, terminalSvg, type TermLine } from '../svg/terminal';
@@ -459,6 +461,69 @@ const divider: Renderer = (block, ctx) => {
   return '---';
 };
 
+/** Cards that need the contribution calendar fall back to an explanatory card without it. */
+const noCalendar = (title: string) => (style: Parameters<typeof waveHeatmapSvg>[2]) => waveHeatmapSvg(title, { total: 0, weeks: [] }, style);
+
+const yearStats: Renderer = (block, ctx) => {
+  const s = ctx.live.stats;
+  const items = [
+    { label: 'Contributions', icon: '🌱', value: ctx.live.contributions?.total ?? s?.commits, target: 2000 },
+    { label: 'Pull requests', icon: '🔀', value: s?.prs, target: 300 },
+    { label: 'Stars earned', icon: '⭐', value: s?.stars, target: 1000 },
+    { label: 'Followers', icon: '👥', value: ctx.live.profile?.followers ?? s?.followers, target: 1000 },
+  ];
+  return joinBlocks(
+    sectionTitle(block, ctx),
+    svgAsset(ctx, { name: assetName(block, 'year'), alt: 'Year in numbers', width: sizeWidth(block.size, 860), render: (style) => yearStatsSvg(str(block.props.cardTitle), items, style) }),
+  );
+};
+
+const streak: Renderer = (block, ctx) => {
+  const c = ctx.live.contributions;
+  const first = c?.weeks.flat()[0]?.date;
+  return joinBlocks(
+    sectionTitle(block, ctx),
+    svgAsset(ctx, {
+      name: assetName(block, 'streak'),
+      alt: c ? `Current streak: ${streaks(c, ctx.now).current} days` : 'Streak',
+      width: sizeWidth(block.size, 760),
+      render: c?.weeks.length ? (style) => streakSvg(streaks(c, ctx.now), style, first) : noCalendar('Streak'),
+    }),
+  );
+};
+
+const rhythm: Renderer = (block, ctx) => {
+  const c = ctx.live.contributions;
+  return joinBlocks(
+    sectionTitle(block, ctx),
+    svgAsset(ctx, {
+      name: assetName(block, 'rhythm'),
+      alt: 'Coding rhythm',
+      width: sizeWidth(block.size, 860),
+      render: c?.weeks.length ? (style) => rhythmSvg(weekdayTotals(c), monthTotals(c), style) : noCalendar('Coding rhythm'),
+    }),
+  );
+};
+
+const trophiesBlock: Renderer = (block, ctx) =>
+  joinBlocks(
+    sectionTitle(block, ctx),
+    svgAsset(ctx, {
+      name: assetName(block, 'trophies'),
+      alt: 'GitHub trophies',
+      width: sizeWidth(block.size, 860),
+      render: (style) => trophiesSvg(trophies(ctx.live, ctx.now), style, bool(block.props.showLocked, true)),
+    }),
+  );
+
+const levelBlock: Renderer = (block, ctx) => {
+  const lv = level(ctx.live);
+  return joinBlocks(
+    sectionTitle(block, ctx),
+    svgAsset(ctx, { name: assetName(block, 'level'), alt: `Level ${lv.level}: ${lv.title}`, width: sizeWidth(block.size, 860), render: (style) => levelSvg(lv, style) }),
+  );
+};
+
 export const RENDERERS: Record<BlockType, Renderer> = {
   header,
   about,
@@ -477,4 +542,9 @@ export const RENDERERS: Record<BlockType, Renderer> = {
   markdown,
   divider,
   terminal,
+  yearStats,
+  streak,
+  rhythm,
+  trophies: trophiesBlock,
+  level: levelBlock,
 };
