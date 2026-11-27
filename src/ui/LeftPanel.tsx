@@ -1,5 +1,6 @@
 import { useEditor, type LeftTab } from '../state/store';
 import { BlocksTab } from './blocks/BlocksTab';
+import { StylePanel } from './style/StylePanel';
 
 const TABS: { id: LeftTab; label: string }[] = [
   { id: 'blocks', label: 'Blocks' },
@@ -19,7 +20,10 @@ export function LeftPanel() {
           </button>
         ))}
       </div>
-      <div className="panel-body">{tab === 'blocks' ? <BlocksTab /> : <p className="muted">Coming up next.</p>}</div>
+      <div className="panel-body">
+        {tab === 'blocks' && <BlocksTab />}
+        {tab === 'style' && <StylePanel />}
+        {tab === 'data' && <p className="muted">Coming up next.</p>}</div>
     </aside>
   );
 }
