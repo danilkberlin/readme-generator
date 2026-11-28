@@ -1,9 +1,10 @@
 /** Fetches everything the document needs from open APIs. Shared by the editor and the CLI. */
 import { fetchPosts } from './api/feeds';
+import { fetchAvatarDataUri } from './api/avatar';
 import { fetchEvents } from './api/events';
 import { fetchGitHub } from './api/github';
 import { fetchIcons } from './api/icons';
-import { getTech } from './render/catalog';
+import { getTech, SOCIALS } from './render/catalog';
 import { errorMessage, type FetchContext } from './api/http';
 import { fetchCustomJson, fetchLastFm, fetchWakaTime } from './api/integrations';
 import { sampleLiveData } from './sample';
@@ -27,7 +28,9 @@ export function liveDataKey(doc: ReadmeDoc, tokens: Tokens): string {
     if (b.type === 'customApi') parts.push(b.id, p.url, p.mode);
     if (b.type === 'githubStats') parts.push(p.includePrivate === true);
     if (b.type === 'techStack') parts.push(p.display, p.items);
+    if (b.type === 'socials') parts.push(p.display, p.links);
     if (b.type === 'activity') parts.push(b.id);
+    if (b.type === 'header') parts.push(p.bannerShape);
   }
   return JSON.stringify(parts);
 }
@@ -37,7 +40,15 @@ export function iconSlugs(doc: ReadmeDoc): string[] {
   return visible(doc, 'techStack')
     .filter((b) => b.props.display === 'marquee' || b.props.display === 'grid')
     .flatMap((b) => (Array.isArray(b.props.items) ? (b.props.items as string[]) : []))
-    .map((id) => getTech(id).logo);
+    .map((id) => getTech(id).logo)
+    .concat(
+      visible(doc, 'socials')
+        .filter((b) => b.props.display === 'pills')
+        .flatMap((b) => (Array.isArray(b.props.links) ? (b.props.links as { network?: string }[]) : []))
+        .map((l) => SOCIALS[l.network ?? '']?.logo)
+        // These networks use drawn fallback glyphs (not in simple-icons).
+        .filter((logo): logo is string => !!logo && !['googlechrome', 'gmail', 'linkedin'].includes(logo)),
+    );
 }
 
 export async function fetchLiveData(doc: ReadmeDoc, tokens: Tokens, ctx: FetchContext): Promise<LiveData> {
@@ -118,6 +129,14 @@ export async function fetchLiveData(doc: ReadmeDoc, tokens: Tokens, ctx: FetchCo
       fetchEvents(username, tokens.github, ctx)
         .then((events) => void (data.events = events))
         .catch((e) => void errors.push(`Activity: ${errorMessage(e)}`)),
+    );
+  }
+  const needsAvatar = visible(doc, 'header').some((b) => b.props.bannerShape === 'deck' && b.props.variant !== 'text');
+  if (needsAvatar && data.profile?.avatarUrl && data.source !== 'sample') {
+    jobs.push(
+      fetchAvatarDataUri(data.profile.avatarUrl, ctx)
+        .then((uri) => void (data.avatarDataUri = uri))
+        .catch((e) => void errors.push(`Avatar: ${errorMessage(e)}`)),
     );
   }
   jobs.push(

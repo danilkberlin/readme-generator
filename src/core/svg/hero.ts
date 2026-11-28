@@ -5,7 +5,7 @@ import type { Align } from '../types';
 import { flowingGradient, glowFilter, MONO, particles, svgDoc, typewriter } from './anim';
 import { type CardStyle, escapeXml, truncate } from './common';
 
-export type HeroShape = 'aurora' | 'particles' | 'glitch' | 'typewriter' | 'matrix';
+export type HeroShape = 'aurora' | 'particles' | 'glitch' | 'typewriter' | 'matrix' | 'deck';
 
 export interface HeroOptions {
   shape: HeroShape;

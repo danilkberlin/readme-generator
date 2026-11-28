@@ -25,7 +25,10 @@ export type BlockType =
   | 'level'
   | 'activity'
   | 'skills'
-  | 'footer';
+  | 'footer'
+  | 'statsBoard'
+  | 'heartbeat'
+  | 'localTime';
 
 export type Align = 'left' | 'center' | 'right';
 export type Size = 'sm' | 'md' | 'lg';
@@ -197,6 +200,8 @@ export interface LiveData {
   /** simple-icons path data keyed by slug. */
   icons: Record<string, string>;
   events?: ActivityEvent[];
+  /** Avatar embedded as a data: URI for SVG cards (deck hero). */
+  avatarDataUri?: string;
   errors: string[];
   rateLimit?: { remaining: number; limit: number; reset: number };
 }

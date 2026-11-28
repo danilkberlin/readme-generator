@@ -28,6 +28,15 @@ to your `<username>/<username>` repository — with a GitHub Action that keeps i
   GitHub anniversary). The template switches on the nightly GitHub Action automatically
 - Everything respects `prefers-reduced-motion`, follows the palette and stays valid when GitHub serves it via `<img>`
 
+**Command deck style** (start from the *Command deck* template)
+
+- Dark dotted cards with a pulsing `● LABEL · SUB` header, monospace type and one hot accent (Crimson, Amber CRT, Sakura palettes)
+- Deck hero: your name with a drawn underline, typed roles with a block caret, a greeting/date/moon-phase line in your
+  time zone and your real avatar embedded in an orbiting emblem
+- Social pills, a stats board with rolling counters and a year-progress ring, a heatmap with a best-day callout and a
+  scanning beam, a 90-day heartbeat, deck languages, a terminal with a tmux status bar, a local-time clock with working
+  hours and a barcode footer stamped with the nightly build
+
 **Editor**
 
 - Block library: header/banner, about me, terminal, skills radar, tech stack, GitHub stats, top languages,

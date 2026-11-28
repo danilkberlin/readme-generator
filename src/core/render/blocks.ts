@@ -26,6 +26,11 @@ import { donutSvg, orbitSvg } from '../svg/languages';
 import { radarSvg } from '../svg/radar';
 import { currentSeason, footerSvg, heroSvg, type HeroShape, seasonalOverlay } from '../svg/hero';
 import { quoteOfTheDay } from '../quotes';
+import { deckHeroSvg } from '../svg/deckHero';
+import { pillSvg, statsBoardSvg, type BoardTile } from '../svg/deckStats';
+import { deckHeatmapSvg, heartbeatSvg } from '../svg/deckGraphs';
+import { barcodeFooterSvg, clockSvg, deckLanguagesSvg } from '../svg/deckMisc';
+import { localTime } from '../clock';
 import { parseScript, postRowSvg, terminalSvg, type TermLine } from '../svg/terminal';
 import { fillPlaceholders, stripMarkdown } from './placeholders';
 import { getTech, SOCIALS, socialUrl } from './catalog';
@@ -49,7 +54,7 @@ import { renderTemplate } from './template';
 type Renderer = (block: Block, ctx: RenderContext) => string;
 
 /** Section title: Markdown heading, or an animated heading image in image-only mode. */
-const HERO_SHAPES: HeroShape[] = ['aurora', 'particles', 'glitch', 'typewriter', 'matrix'];
+const HERO_SHAPES: HeroShape[] = ['aurora', 'particles', 'glitch', 'typewriter', 'matrix', 'deck'];
 
 const imageMode = (ctx: RenderContext) => ctx.style.textMode === 'images';
 
@@ -59,12 +64,12 @@ const hint = (ctx: RenderContext, text: string) => (imageMode(ctx) ? '' : `_${te
 const emptyState = (block: Block, ctx: RenderContext, text: string) => (imageMode(ctx) ? '' : joinBlocks(sectionTitle(block, ctx), hint(ctx, text)));
 
 /** Terminal card image used by the Terminal block and by text blocks in image-only mode. */
-function terminalImage(block: Block, ctx: RenderContext, kind: string, title: string, lines: TermLine[], loop = true): string {
+function terminalImage(block: Block, ctx: RenderContext, kind: string, title: string, lines: TermLine[], loop = true, statusBar?: { left: string; right: string }): string {
   return svgAsset(ctx, {
     name: assetName(block, kind),
     alt: lines.map((l) => l.text).join(' · ').slice(0, 120) || title,
     width: sizeWidth(block.size, 760),
-    render: (style) => terminalSvg({ title, lines, loop }, style),
+    render: (style) => terminalSvg({ title, lines, loop, statusBar }, style),
   });
 }
 
@@ -110,7 +115,19 @@ const header: Renderer = (block, ctx) => {
       alt: `${greeting} ${name}`.trim(),
       width: '100%',
       render: (style) =>
-        heroSvg(
+        heroShape === 'deck'
+          ? deckHeroSvg(
+              {
+                name,
+                roles: lines.length ? lines : [subtitle || 'Software engineer'],
+                now: ctx.now,
+                timeZone: str(p.timeZone, 'UTC'),
+                avatar: ctx.live.avatarDataUri,
+                initials: name.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase() || '?',
+              },
+              style,
+            )
+          : heroSvg(
           { shape: heroShape, greeting, name, subtitle, typingLines: lines, align: block.align, seed: `${ctx.username}:${block.id}`, overlay: seasonalOverlay(season, 1200, 280, block.id) },
           style,
         ),
@@ -162,7 +179,14 @@ const about: Renderer = (block, ctx) => {
 const terminal: Renderer = (block, ctx) => {
   const p = block.props;
   const lines = parseScript(fillPlaceholders(str(p.script), ctx)).filter((l, i, all) => l.text.trim() || i < all.length - 1);
-  return joinBlocks(sectionTitle(block, ctx), terminalImage(block, ctx, 'terminal', fillPlaceholders(str(p.windowTitle, '~ — zsh'), ctx), lines, bool(p.loop, true)));
+  const t = localTime(ctx.now, 'UTC');
+  const bar = bool(p.statusBar)
+    ? {
+        left: `[${ctx.username}] 0:zsh*`,
+        right: `git:main · ${fillPlaceholders('{followers}', ctx)} followers · ${t.timeText} ${ctx.now.toISOString().slice(0, 10)}`,
+      }
+    : undefined;
+  return joinBlocks(sectionTitle(block, ctx), terminalImage(block, ctx, 'terminal', fillPlaceholders(str(p.windowTitle, '~ — zsh'), ctx), lines, bool(p.loop, true), bar));
 };
 
 const techStack: Renderer = (block, ctx) => {
@@ -255,6 +279,19 @@ const topLanguages: Renderer = (block, ctx) => {
   const count = num(p.count, 6);
   const exclude = str(p.exclude).split(',');
   const rawLayout = str(p.layout);
+  if (rawLayout === 'deck') {
+    const owned = (ctx.live.repos ?? []).filter((r) => !r.isFork).length;
+    const footnote = ctx.live.source === 'token' ? `by bytes across ${owned} owned repositories` : `by primary language of ${owned} repositories`;
+    return joinBlocks(
+      sectionTitle(block, ctx),
+      svgAsset(ctx, {
+        name: assetName(block, 'languages-deck'),
+        alt: 'Languages',
+        width: block.size === 'lg' ? '100%' : sizeWidth(block.size, 900),
+        render: (style) => deckLanguagesSvg(pickLanguages(ctx.live.languages ?? [], count, exclude), footnote, style),
+      }),
+    );
+  }
   if (rawLayout === 'donut' || rawLayout === 'orbit') {
     const title = str(p.cardTitle) || 'Most used languages';
     const langs = (style: { palette: { primary: string; accent: string } }) =>
@@ -376,16 +413,28 @@ const socials: Renderer = (block, ctx) => {
     .map((l) => ({ ...l, value: l.value || (l.network === 'github' ? ctx.username : '') }))
     .filter((l) => l.value);
   if (!links.length) return emptyState(block, ctx, 'Add your profiles in the block settings.');
-  const items = links.map((l) => {
+  const items = links.map((l, i) => {
     const net = SOCIALS[l.network] ?? SOCIALS.website;
     const url = socialUrl(l.network, l.value);
     if (display === 'links') return `[${net.label}](${url})`;
+    if (display === 'pills') {
+      const handleText = url.replace(/^mailto:/, '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+      const shortHandle = l.network === 'github' || l.network === 'x' ? `@${l.value.replace(/^@/, '').split('/').pop()}` : l.network === 'linkedin' ? `in/${l.value.replace(/^.*\/in\//, '').replace(/\/$/, '')}` : handleText;
+      return svgAsset(ctx, {
+        name: assetName(block, `pill-${i}`),
+        alt: `${net.label} ${shortHandle}`,
+        href: url,
+        width: 216,
+        render: (style) =>
+          pillSvg({ label: net.label, handle: shortHandle, iconPath: ctx.live.icons[net.logo], glyph: l.network === 'email' ? 'mail' : l.network === 'website' ? 'globe' : l.network === 'linkedin' ? 'linkedin' : 'link', index: i }, style),
+      });
+    }
     if (display === 'icons' && net.icon) {
       return themedImage(ctx, { alt: net.label, href: url, width: 40, src: (_, v) => svc.skillIconsUrl([net.icon!], v === 'dark', 1) });
     }
     return link(url, img({ src: svc.shieldsBadge(net.label, net.color, ctx.style.badgeStyle, net.logo), alt: net.label }));
   });
-  return joinBlocks(sectionTitle(block, ctx), items.join(display === 'links' ? ' · ' : '\n'));
+  return joinBlocks(sectionTitle(block, ctx), items.join(display === 'links' ? ' · ' : display === 'pills' ? ' ' : '\n'));
 };
 
 const latestPosts: Renderer = (block, ctx) => {
@@ -422,6 +471,9 @@ const contributionGraph: Renderer = (block, ctx) => {
     image = themedImage(ctx, { alt: 'Activity graph', width, src: (palette) => svc.activityGraphUrl(ctx.username, palette, ctx.style.radius) });
   } else if (display === 'streak') {
     image = themedImage(ctx, { alt: 'GitHub streak', width: sizeWidth(block.size, 495), src: (palette) => svc.streakUrl(ctx.username, palette, ctx.style.radius) });
+  } else if (display === 'deck') {
+    const data = ctx.live.contributions ?? { total: 0, weeks: [] };
+    image = svgAsset(ctx, { name: assetName(block, 'contrib-deck'), alt: 'Contribution heatmap', width: block.size === 'lg' ? '100%' : sizeWidth(block.size, 900), render: (style) => deckHeatmapSvg(data, style) });
   } else if (display === 'snake-gif') {
     const data = ctx.live.contributions;
     image = data?.weeks.length
@@ -631,12 +683,70 @@ const footer: Renderer = (block, ctx) => {
     ? `Updated ${ctx.now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })} · refreshed nightly by GitHub Actions`
     : undefined;
   const season = ctx.style.seasonal ? currentSeason(ctx.now, ctx.live.profile?.createdAt) : null;
+  if (str(p.variant) === 'barcode') {
+    const stamp = ctx.now.toISOString().replace('T', ' ').slice(0, 16);
+    return svgAsset(ctx, {
+      name: assetName(block, 'footer'),
+      alt: str(p.text, 'Rebuilt every night'),
+      width: '100%',
+      render: (style) => barcodeFooterSvg({ now: ctx.now, title: str(p.text, 'rebuilt every night'), detail: `last build ${stamp} UTC · refreshed nightly by GitHub Actions` }, style),
+    });
+  }
   return svgAsset(ctx, {
     name: assetName(block, 'footer'),
     alt: str(p.text, 'Thanks for visiting'),
     width: '100%',
     render: (style) => footerSvg({ text: str(p.text, 'Thanks for visiting ✨'), updated, overlay: seasonalOverlay(season, 1200, 210, `${block.id}f`) }, style),
   });
+};
+
+const statsBoard: Renderer = (block, ctx) => {
+  const c = ctx.live.contributions;
+  const s = ctx.live.stats;
+  const year = String(ctx.now.getUTCFullYear());
+  const days = c ? c.weeks.flat() : [];
+  const st = c?.weeks.length ? streaks(c, ctx.now) : undefined;
+  const tiles: BoardTile[] = [
+    {
+      icon: 'zap',
+      label: `Contributions ${year}`,
+      value: c?.weeks.length ? days.filter((d) => d.date.startsWith(year)).reduce((sum, d) => sum + d.count, 0) : s?.commits,
+      bars: c?.weeks.slice(-10).map((w) => w.reduce((sum, d) => sum + d.count, 0)),
+    },
+    { icon: 'star', label: 'Stars earned', value: s?.stars },
+    { icon: 'flame', label: 'Current streak', value: st?.current, unit: 'd', dots: days.slice(-7).map((d) => d.count > 0) },
+    { icon: 'trophy', label: 'Longest streak', value: st?.longest, unit: 'd' },
+    { icon: 'users', label: 'Followers', value: ctx.live.profile?.followers ?? s?.followers },
+    { icon: 'merge', label: 'Pull requests', value: s?.prs },
+  ];
+  return joinBlocks(
+    sectionTitle(block, ctx),
+    svgAsset(ctx, { name: assetName(block, 'board'), alt: 'GitHub stats board', width: block.size === 'lg' ? '100%' : sizeWidth(block.size, 900), render: (style) => statsBoardSvg(tiles, ctx.now, style) }),
+  );
+};
+
+const heartbeat: Renderer = (block, ctx) =>
+  joinBlocks(
+    sectionTitle(block, ctx),
+    svgAsset(ctx, {
+      name: assetName(block, 'heartbeat'),
+      alt: 'Contribution heartbeat',
+      width: block.size === 'lg' ? '100%' : sizeWidth(block.size, 900),
+      render: (style) => heartbeatSvg(ctx.live.contributions ?? { total: 0, weeks: [] }, style),
+    }),
+  );
+
+const localTimeBlock: Renderer = (block, ctx) => {
+  const p = block.props;
+  return joinBlocks(
+    sectionTitle(block, ctx),
+    svgAsset(ctx, {
+      name: assetName(block, 'clock'),
+      alt: 'Local time',
+      width: block.size === 'lg' ? '100%' : sizeWidth(block.size, 900),
+      render: (style) => clockSvg({ now: ctx.now, timeZone: str(p.timeZone, 'UTC'), place: str(p.place), workStart: num(p.workStart, 9), workEnd: num(p.workEnd, 18) }, style),
+    }),
+  );
 };
 
 export const RENDERERS: Record<BlockType, Renderer> = {
@@ -665,4 +775,7 @@ export const RENDERERS: Record<BlockType, Renderer> = {
   activity,
   skills,
   footer,
+  statsBoard,
+  heartbeat,
+  localTime: localTimeBlock,
 };

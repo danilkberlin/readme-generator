@@ -22,6 +22,40 @@ function doc(username: string, blocks: Block[], themeId: string, layout: Layout 
 
 export const TEMPLATES: Template[] = [
   {
+    id: 'deck',
+    name: 'Command deck',
+    icon: 'terminal',
+    description: 'Dark dotted cards, avatar orbit, stats board, heatmap, heartbeat, clock. Rebuilt nightly',
+    nightly: true,
+    build: (u) =>
+      doc(
+        u,
+        [
+          createBlock('header', { bannerShape: 'deck', typingLines: 'Software engineer\nOpen-source contributor\nBuilding developer tools', timeZone: 'UTC' }, { align: 'center' }),
+          createBlock('socials', { title: '', display: 'pills', links: [{ network: 'github', value: '' }, { network: 'linkedin', value: '' }, { network: 'website', value: '' }] }, { align: 'center' }),
+          createBlock('statsBoard', {}, { align: 'center', size: 'lg' }),
+          createBlock('contributionGraph', { display: 'deck' }, { align: 'center', size: 'lg' }),
+          createBlock('heartbeat', {}, { align: 'center', size: 'lg' }),
+          createBlock('topLanguages', { layout: 'deck', count: 6 }, { align: 'center', size: 'lg' }),
+          createBlock(
+            'terminal',
+            {
+              windowTitle: '{login}@github: ~ — zsh',
+              script: '$ whoami\n{name} — {bio}\n$ cat profile.json\n{ "login": "{login}", "repos": {repos}, "followers": {followers}, "stars": {stars} }\n$ uptime\non github for {years} years · {contributions} contributions this year\n$ ls ~/stack\n{languages}',
+              statusBar: true,
+            },
+            { align: 'center', size: 'lg' },
+          ),
+          createBlock('streak', {}, { align: 'center', size: 'lg' }),
+          createBlock('localTime', { timeZone: 'UTC', workStart: 9, workEnd: 18 }, { align: 'center', size: 'lg' }),
+          createBlock('footer', { variant: 'barcode', text: 'rebuilt every night' }),
+        ],
+        'crimson',
+        'single',
+        { textMode: 'images', animations: true, cardMode: 'svg', themeMode: 'auto', seasonal: false },
+      ),
+  },
+  {
     id: 'animated',
     name: 'Animated showcase',
     icon: 'sparkles',
