@@ -174,6 +174,13 @@ export function flowingGradient(id: string, colors: string[], durS = 6): string 
 }
 
 /** Standalone SVG document wrapper. */
+/** A flowing gradient when animations are on, the same colours standing still otherwise. */
+export function paletteGradient(id: string, colors: string[], animated: boolean, durS = 6): string {
+  if (animated) return flowingGradient(id, colors, durS);
+  const stops = colors.map((c, i) => `<stop offset="${(i / Math.max(1, colors.length - 1)).toFixed(3)}" stop-color="${c}"/>`).join('');
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0">${stops}</linearGradient>`;
+}
+
 export function svgDoc(o: { width: number; height: number; label: string; css?: string; defs?: string; body: string }): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${o.width}" height="${o.height}" viewBox="0 0 ${o.width} ${o.height}" role="img" aria-label="${escapeXml(o.label)}">
   <title>${escapeXml(o.label)}</title>

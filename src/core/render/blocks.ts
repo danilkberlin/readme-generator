@@ -25,6 +25,7 @@ import { carouselSvg } from '../svg/carousel';
 import { donutSvg, orbitSvg } from '../svg/languages';
 import { radarSvg } from '../svg/radar';
 import { currentSeason, footerSvg, heroSvg, type HeroShape, seasonalOverlay } from '../svg/hero';
+import { isPackHeroShape, packHeroSvg } from '../svg/heroPack';
 import { quoteOfTheDay } from '../quotes';
 import { deckHeroSvg } from '../svg/deckHero';
 import { pillSvg, statsBoardSvg, type BoardTile } from '../svg/deckStats';
@@ -129,6 +130,21 @@ const header: Renderer = (block, ctx) => {
             )
           : heroSvg(
           { shape: heroShape, greeting, name, subtitle, typingLines: lines, align: block.align, seed: `${ctx.username}:${block.id}`, overlay: seasonalOverlay(season, 1200, 280, block.id) },
+          style,
+        ),
+    });
+    return joinBlocks(hero, avatar);
+  }
+
+  const packShape = str(p.bannerShape);
+  if (variant === 'banner' && isPackHeroShape(packShape)) {
+    const hero = svgAsset(ctx, {
+      name: assetName(block, `hero-${packShape}`),
+      alt: `${greeting} ${name}`.trim(),
+      width: '100%',
+      render: (style) =>
+        packHeroSvg(
+          { shape: packShape, greeting, name, subtitle, align: block.align, seed: `${ctx.username}:${block.id}`, login: ctx.username, now: ctx.now, overlay: seasonalOverlay(season, 1200, 280, block.id) },
           style,
         ),
     });
