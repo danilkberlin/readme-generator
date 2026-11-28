@@ -14,7 +14,9 @@ to your `<username>/<username>` repository — with a GitHub Action that keeps i
 - **Images only mode**: section titles, the about section, posts and lists are rendered as animated SVGs — the
   README contains no static text. Heading effects: flowing gradient, glitch, neon flicker, typewriter, letter wave
 - **Hero banners**: aurora (drifting blurred lights), starfield with meteors, glitch with scanlines, typewriter that
-  cycles your taglines, matrix rain — plus the classic wave / gradient / minimal shapes
+  cycles your taglines, matrix rain, retro sunset, neon horizon, blueprint, circuit board, ocean waves and a
+  constellation — plus the classic wave / gradient / minimal shapes
+- **Animated dividers**: flowing zig-zag, heartbeat pulse, dot wave, retro stripes, sparkles and a circuit trace
 - **Contribution graph, animated**: diagonal wave, a snake that eats your contributions (SVG), a pixel-art
   **snake GIF**, and an isometric **3D contribution city** whose towers rise
 - **Live terminal** that types commands and prints live stats via placeholders (`{stars}`, `{commits}`,
@@ -44,7 +46,8 @@ to your `<username>/<username>` repository — with a GitHub Action that keeps i
   posts, contribution graph, quote, visitor counter, WakaTime, now playing, custom API, footer, custom Markdown,
   divider
 - Add, remove, duplicate, hide and reorder blocks with drag & drop (from the library or within the list)
-- Settings panel per block (text, links, alignment, size, column) generated from a typed schema
+- Settings panel per block (text, links, alignment, size, column) generated from a typed schema; looks such as banner
+  effects, graph displays and divider styles are picked from rendered previews of each option
 - Live preview that looks like GitHub (light/dark viewer theme, desktop/mobile width) — click a section to edit it
 - Visual mode ⇄ raw Markdown mode: raw edits are mapped back, untouched blocks keep their settings and edited parts
   become *Custom Markdown* blocks, so nothing is lost

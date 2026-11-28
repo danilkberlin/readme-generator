@@ -25,6 +25,18 @@ Every block has a **Layout** row at the top of its settings:
 
 Most blocks also have a **Section title**. Leave it empty to hide the heading.
 
+## Choose a look visually
+
+Settings that change how a block looks are shown as a grid of previews instead of a dropdown. Examples are the
+banner effect, the contribution graph display, the language layout and the divider style. Each preview is the block
+itself, rendered with your settings, palette and data in the light or dark theme chosen above the preview. Click a
+card, or use the arrow keys, to switch.
+
+- Options that only produce Markdown, such as a horizontal rule or a table, are shown as small sketches.
+- Options served by an external service show that service's image, or a placeholder if it cannot be reached.
+- Without a token, previews of blocks that need the contribution calendar borrow sample data so you can still compare
+  the styles. A note under the grid says so.
+
 ## Block catalog
 
 This table is a quick overview. In the app, **Docs → Live reference → Blocks** is generated from the code and lists every
@@ -32,7 +44,7 @@ setting of every block, including blocks added after this page was written.
 
 | Category | Block | What it shows |
 | --- | --- | --- |
-| Intro | Header / banner | Greeting, name and a banner: aurora, starfield, glitch, typewriter, matrix, wave, gradient or minimal |
+| Intro | Header / banner | Greeting, name and an animated banner (see [Banner effects](#banner-effects)) |
 | Intro | About me | A short bio (taken from GitHub when empty) and a list of facts |
 | Intro | Terminal | A terminal window that types commands and prints live stats |
 | Intro | Skills radar | A radar chart of skill levels you set |
@@ -56,10 +68,45 @@ setting of every block, including blocks added after this page was written.
 | Misc | Visitor counter | A profile views badge |
 | Misc | Footer | An animated wave with a "last updated" stamp |
 | Misc | Custom Markdown | Any Markdown or HTML you write |
-| Misc | Divider | A line, a spacer or a wave |
+| Misc | Divider | A line, a spacer or an animated separator (see [Dividers](#dividers)) |
 
 Blocks that need a token for their full data, such as the contribution graph, streak and commit counts, show a hint
 in the preview until you add one. See [Live data and tokens](./04-live-data.md).
+
+## Banner effects
+
+Choose them under **Header / banner → Banner effect**. All of them follow your palette, come in light and dark
+variants and stop moving when animations are off or the viewer prefers reduced motion.
+
+| Effect | What moves |
+| --- | --- |
+| Aurora | Blurred lights drifting behind your name |
+| Starfield & meteors | Twinkling stars and shooting meteors |
+| Glitch | RGB-split name with scanlines |
+| Typewriter | Your typing lines, typed and erased |
+| Matrix rain | Falling glyph columns |
+| Retro sunset | A striped sun behind layered mountains, drifting clouds and stars |
+| Neon horizon | A perspective grid rolling towards you under a striped sun |
+| Blueprint | Grid paper with a measured title, a turning compass and a title block with your handle and the build date |
+| Circuit board | Your name on a chip with signal pulses running along the traces |
+| Ocean waves | Four layers of waves at different speeds under a moon with glitter on the water |
+| Constellation | A slowly turning sky with a constellation that draws itself |
+| Wave, Gradient, Minimal | Classic capsule banners, also available from the public service |
+
+## Dividers
+
+The **Divider** block separates sections. *Horizontal rule* and *Empty space* are plain Markdown; the rest are
+1200×48 images.
+
+| Style | Look |
+| --- | --- |
+| Gradient line | A soft line that pulses |
+| Flowing zig-zag | A dashed zig-zag with a moving gradient |
+| Heartbeat pulse | A flat line with a heartbeat, and a light that travels along it |
+| Dot wave | A row of dots rising and falling |
+| Retro stripes | Three wavy stripes sliding sideways |
+| Sparkles | Four-point stars twinkling in turn along a line |
+| Circuit trace | A trace with nodes and two signals running in opposite directions |
 
 ## Blocks with special syntax
 
