@@ -16,6 +16,17 @@ describe('workflow', () => {
     expect(yaml).toContain('contents: write');
   });
 
+  it('keeps credentials off disk while third-party code runs', () => {
+    const yaml = generateWorkflow(base);
+    expect(yaml.match(/persist-credentials: false/g)).toHaveLength(2);
+    expect(yaml).toContain('npm ci --ignore-scripts');
+    // Secrets reach only the regenerate step; the push token only the commit step.
+    expect(yaml).toContain('PUSH_TOKEN: ${{ github.token }}');
+    expect(yaml).toContain('git push "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"');
+    const build = yaml.slice(yaml.indexOf('Build generator CLI'), yaml.indexOf('Regenerate README'));
+    expect(build).not.toMatch(/secrets\.|github\.token/);
+  });
+
   it('can skip the push trigger', () => {
     expect(generateWorkflow({ ...base, rebuildOnConfigChange: false })).not.toContain('push:');
   });

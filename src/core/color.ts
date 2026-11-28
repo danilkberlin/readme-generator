@@ -12,6 +12,11 @@ export interface HSL {
   l: number;
 }
 
+/** A hex colour from untrusted data (API responses), or the fallback. Keeps markup out of SVG attributes. */
+export function safeColor(value: unknown, fallback: string): string {
+  return typeof value === 'string' && isHex(value) ? normalizeHex(value) : fallback;
+}
+
 export function normalizeHex(input: string): string {
   let hex = input.trim().replace(/^#/, '');
   if (/^[0-9a-f]{3}$/i.test(hex)) hex = hex.split('').map((c) => c + c).join('');

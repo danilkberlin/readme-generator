@@ -1,6 +1,6 @@
 /** Blog posts from dev.to, Medium or any RSS/Atom feed. */
 import type { Post } from '../types';
-import { type FetchContext, request, withProxy } from './http';
+import { assertPublicHttpsUrl, type FetchContext, request, withProxy } from './http';
 
 const decode = (s: string) =>
   s
@@ -50,6 +50,7 @@ export function parseFeed(xml: string): Post[] {
 }
 
 async function fetchFeed(feedUrl: string, ctx: FetchContext): Promise<Post[]> {
+  if (ctx.env === 'node') assertPublicHttpsUrl(feedUrl);
   if (ctx.env === 'node' || ctx.corsProxy) {
     const res = await request<string>(withProxy(feedUrl, ctx.env === 'browser' ? ctx.corsProxy : undefined), ctx, {
       cacheKey: `feed:${feedUrl}`,

@@ -10,6 +10,27 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
+const SAFE_SCHEME = /^(https?|mailto):/i;
+const HAS_SCHEME = /^[a-z][a-z\d+.-]*:/i;
+
+/**
+ * Only web, mail and relative links survive: `javascript:`, `data:` and other schemes coming from
+ * untrusted data (feeds, APIs, configs) are dropped. Control characters and spaces that browsers
+ * ignore inside a scheme (`java\tscript:`) are taken into account.
+ */
+export function safeUrl(url: string | undefined): string | undefined {
+  if (!url) return undefined;
+  const trimmed = url.trim();
+  const squashed = trimmed.replace(/[\u0000-\u0020]/g, '');
+  if ((HAS_SCHEME.test(trimmed) || HAS_SCHEME.test(squashed)) && !SAFE_SCHEME.test(squashed)) return undefined;
+  return trimmed || undefined;
+}
+
+const MD_URL_CHARS: Record<string, string> = { '(': '%28', ')': '%29', '<': '%3C', '>': '%3E' };
+
+/** A URL that is safe and well-formed as a Markdown link destination (unsafe ones become `#`). */
+export const mdUrl = (url: string | undefined) => (safeUrl(url) ?? '#').replace(/[()<>]|\s/g, (c) => MD_URL_CHARS[c] ?? '%20');
+
 /** Escapes text placed inside a Markdown link label. */
 export const escapeMdLabel = (value: string) => value.replace(/([\\[\]])/g, '\\$1');
 
@@ -31,14 +52,16 @@ export interface ImgOptions {
 }
 
 export function img({ src, alt, width, height }: ImgOptions): string {
-  const attrs = [`src="${escapeHtml(src)}"`, `alt="${escapeHtml(alt)}"`];
+  const attrs = [`src="${escapeHtml(safeUrl(src) ?? '')}"`, `alt="${escapeHtml(alt)}"`];
   if (width !== undefined) attrs.push(`width="${escapeHtml(String(width))}"`);
   if (height !== undefined) attrs.push(`height="${escapeHtml(String(height))}"`);
   return `<img ${attrs.join(' ')} />`;
 }
 
-export const link = (href: string | undefined, inner: string) =>
-  href ? `<a href="${escapeHtml(href)}">${inner}</a>` : inner;
+export const link = (href: string | undefined, inner: string) => {
+  const safe = safeUrl(href);
+  return safe ? `<a href="${escapeHtml(safe)}">${inner}</a>` : inner;
+};
 
 /**
  * `<picture>` that switches with the viewer's GitHub theme. GitHub honours the

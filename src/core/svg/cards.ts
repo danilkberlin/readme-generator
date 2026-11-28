@@ -1,4 +1,4 @@
-import { contrastRatio, mix } from '../color';
+import { contrastRatio, mix, safeColor } from '../color';
 import type { Align, Contributions, GitHubStats, LanguageStat, NowPlaying, RepoInfo, WakaTimeStats } from '../types';
 import {
   type CardStyle,
@@ -372,7 +372,7 @@ export function repoSvg(repo: RepoInfo, description: string, style: CardStyle): 
   let x = 25;
   const footer: string[] = [];
   if (repo.language) {
-    footer.push(`<circle cx="${x + 6}" cy="${footerY - 4}" r="6" fill="${repo.languageColor}" /><text x="${x + 18}" y="${footerY}" class="muted">${escapeXml(repo.language)}</text>`);
+    footer.push(`<circle cx="${x + 6}" cy="${footerY - 4}" r="6" fill="${safeColor(repo.languageColor, '#8b949e')}" /><text x="${x + 18}" y="${footerY}" class="muted">${escapeXml(repo.language)}</text>`);
     x += 30 + repo.language.length * 7;
   }
   footer.push(`${icon('star', x, footerY - 13, palette.accent)}<text x="${x + 20}" y="${footerY}" class="muted">${fmt(repo.stars)}</text>`);

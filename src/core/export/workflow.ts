@@ -57,8 +57,12 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
+      # No credentials are left on disk while third-party code (npm packages, the generator) runs;
+      # the token is used only by the final push.
       - name: Check out profile repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Check out README generator
         uses: actions/checkout@v4
@@ -66,6 +70,7 @@ jobs:
           repository: ${o.generatorRepo}
           ref: ${o.generatorRef}
           path: .readme-generator
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -73,7 +78,7 @@ jobs:
 
       - name: Build generator CLI
         working-directory: .readme-generator
-        run: npm ci --no-audit --no-fund && npm run build:cli
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm run build:cli
 
       - name: Regenerate README
         run: node .readme-generator/dist-cli/readme-gen.mjs build --config ${CONFIG_PATH} --out .
@@ -84,6 +89,8 @@ jobs:
           LASTFM_API_KEY: \${{ secrets.LASTFM_API_KEY }}
 
       - name: Commit changes
+        env:
+          PUSH_TOKEN: \${{ github.token }}
         run: |
           rm -rf .readme-generator
           git config user.name "github-actions[bot]"
@@ -93,7 +100,7 @@ jobs:
             echo "README is up to date"
           else
             git commit -m "chore: update README with fresh data"
-            git push
+            git push "https://x-access-token:\${PUSH_TOKEN}@github.com/\${GITHUB_REPOSITORY}.git" "HEAD:\${GITHUB_REF_NAME}"
           fi
 `;
 }

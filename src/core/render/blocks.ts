@@ -1,5 +1,5 @@
 /** Markdown renderers for every block type. */
-import { mix } from '../color';
+import { mix, safeColor } from '../color';
 import { samplePosts, sampleNowPlaying, sampleWakaTime } from '../sample';
 import {
   bannerSvg,
@@ -49,7 +49,7 @@ import {
   svgAsset,
   themedImage,
 } from './context';
-import { escapeHtml, escapeMdLabel, heading, img, joinBlocks, link } from './html';
+import { escapeHtml, escapeMdLabel, heading, img, joinBlocks, link, mdUrl } from './html';
 import * as svc from './services';
 import { renderTemplate } from './template';
 
@@ -287,7 +287,7 @@ export function pickLanguages(langs: LanguageStat[], count: number, exclude: str
   return kept.map((l, i) => ({
     ...l,
     percent: (l.size / total) * 100,
-    color: usePalette ? mix(usePalette.from, usePalette.to, kept.length > 1 ? i / (kept.length - 1) : 0) : l.color,
+    color: usePalette ? mix(usePalette.from, usePalette.to, kept.length > 1 ? i / (kept.length - 1) : 0) : safeColor(l.color, '#8b949e'),
   }));
 }
 
@@ -396,14 +396,14 @@ const projects: Renderer = (block, ctx) => {
   }
   if (display === 'list') {
     const items = repos
-      .map(({ repo, description }) => `- [**${escapeMdLabel(repo.name)}**](${repo.url})${description ? ` — ${description}` : ''}${repo.stars ? ` ⭐ ${repo.stars}` : ''}`)
+      .map(({ repo, description }) => `- [**${escapeMdLabel(repo.name)}**](${mdUrl(repo.url)})${description ? ` — ${description}` : ''}${repo.stars ? ` ⭐ ${repo.stars}` : ''}`)
       .join('\n');
     return joinBlocks(sectionTitle(block, ctx), items);
   }
   if (display === 'table') {
     const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
     const rows = repos
-      .map(({ repo, description }) => `| [${escapeMdLabel(repo.name)}](${repo.url}) | ${cell(description)} | ${cell(repo.language)} | ${repo.stars} |`)
+      .map(({ repo, description }) => `| [${escapeMdLabel(repo.name)}](${mdUrl(repo.url)}) | ${cell(description)} | ${cell(repo.language)} | ${repo.stars} |`)
       .join('\n');
     return joinBlocks(sectionTitle(block, ctx), `| Project | Description | Language | ⭐ |\n| --- | --- | --- | ---: |\n${rows}`);
   }
@@ -433,7 +433,7 @@ const socials: Renderer = (block, ctx) => {
   const items = links.map((l, i) => {
     const net = SOCIALS[l.network] ?? SOCIALS.website;
     const url = socialUrl(l.network, l.value);
-    if (display === 'links') return `[${net.label}](${url})`;
+    if (display === 'links') return `[${net.label}](${mdUrl(url)})`;
     if (display === 'pills') {
       const handleText = url.replace(/^mailto:/, '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
       const shortHandle = l.network === 'github' || l.network === 'x' ? `@${l.value.replace(/^@/, '').split('/').pop()}` : l.network === 'linkedin' ? `in/${l.value.replace(/^.*\/in\//, '').replace(/\/$/, '')}` : handleText;
@@ -474,7 +474,7 @@ const latestPosts: Renderer = (block, ctx) => {
   const items = posts
     .map((post) => {
       const date = showDate && post.date ? ` <sub>${escapeHtml(post.date.slice(0, 10))}</sub>` : '';
-      return `- [${escapeMdLabel(post.title)}](${post.url})${date}`;
+      return `- [${escapeMdLabel(post.title)}](${mdUrl(post.url)})${date}`;
     })
     .join('\n');
   return joinBlocks(sectionTitle(block, ctx), items);
@@ -567,7 +567,7 @@ const nowPlaying: Renderer = (block, ctx) => {
   const track = ctx.live.nowPlaying[block.id] ?? sampleNowPlaying();
   const lastfmUrl = href ?? (str(p.lastfmUser) ? `https://www.last.fm/user/${str(p.lastfmUser)}` : track.url);
   if (ctx.style.cardMode === 'service') {
-    return joinBlocks(sectionTitle(block, ctx), `🎧 ${track.playing ? 'Now playing' : 'Last played'}: [**${escapeMdLabel(track.track)}** — ${escapeMdLabel(track.artist)}](${lastfmUrl})`);
+    return joinBlocks(sectionTitle(block, ctx), `🎧 ${track.playing ? 'Now playing' : 'Last played'}: [**${escapeMdLabel(track.track)}** — ${escapeMdLabel(track.artist)}](${mdUrl(lastfmUrl)})`);
   }
   const image = svgAsset(ctx, { name: assetName(block, 'now-playing'), alt: `${track.track} by ${track.artist}`, width: sizeWidth(block.size, 495), href: lastfmUrl, render: (style) => nowPlayingSvg(track, style) });
   return joinBlocks(sectionTitle(block, ctx), image);

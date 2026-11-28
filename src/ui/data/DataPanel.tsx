@@ -8,7 +8,7 @@ import { SectionHeader } from '../common/SectionHeader';
 import { CountUp } from '../fx/CountUp';
 import { Sparkline } from '../fx/Sparkline';
 import { Icon, type IconName } from '../icons/Icon';
-import { forgetAllTokens, hasEncryptedVault, persistTokens, unlockVault, type VaultMode } from '../../state/vault';
+import { forgetAllTokens, hasEncryptedVault, MIN_PASSPHRASE, persistTokens, type VaultMode, unlockVault } from '../../state/vault';
 
 const TOKEN_URL =
   'https://github.com/settings/personal-access-tokens/new?name=README%20Dev-Editor&description=Live%20data%20and%20profile%20README%20commits';
@@ -264,10 +264,15 @@ export function DataPanel() {
               <Segmented label="Remember tokens" size="sm" full value={live.vaultMode} options={VAULT_MODES} onChange={live.setVaultMode} />
             </div>
             {live.vaultMode === 'encrypted' && (
-              <input className="input" type="password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} aria-label="Passphrase" placeholder={hasEncryptedVault() ? 'Re-enter passphrase to update' : 'Choose a passphrase'} style={{ marginBottom: 10 }} />
+              <>
+                <input className="input" type="password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} aria-label="Passphrase" aria-describedby="passphrase-hint" placeholder={hasEncryptedVault() ? 'Re-enter passphrase to update' : 'Choose a passphrase'} style={{ marginBottom: 6 }} />
+                <p id="passphrase-hint" className="faint small" style={{ margin: '0 0 10px' }}>
+                  At least {MIN_PASSPHRASE} characters. It never leaves this device and cannot be recovered.
+                </p>
+              </>
             )}
             <div className="row">
-              <button type="button" className="btn primary" style={{ flex: 1 }} disabled={busy || (!dirty && live.vaultMode !== 'encrypted') || (live.vaultMode === 'encrypted' && !passphrase)} onClick={apply}>
+              <button type="button" className="btn primary" style={{ flex: 1 }} disabled={busy || (!dirty && live.vaultMode !== 'encrypted') || (live.vaultMode === 'encrypted' && passphrase.length < MIN_PASSPHRASE)} onClick={apply}>
                 <Icon name="zap" size={15} /> {busy ? 'Saving…' : 'Connect'}
               </button>
               {Object.keys(live.tokens).length > 0 && (

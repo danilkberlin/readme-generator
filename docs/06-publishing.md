@@ -53,10 +53,14 @@ Templates marked *nightly*, such as Animated showcase, switch the Action on for 
 
 What the workflow does on every run:
 
-1. Checks out your profile repository and the generator repository.
-2. Builds the generator CLI with Node 22.
-3. Runs `readme-gen build` against `.readme/config.json`.
-4. Commits `README.md` and the assets folder as `github-actions[bot]`, but only if something changed.
+1. Checks out your profile repository and the generator repository without leaving credentials on disk.
+2. Builds the generator CLI with Node 22, installing its dependencies with `--ignore-scripts`.
+3. Runs `readme-gen build` against `.readme/config.json`. This is the only step that sees your secrets.
+4. Commits `README.md` and the assets folder as `github-actions[bot]`, but only if something changed. The workflow's
+   own token is used only for this push.
+
+The workflow runs the generator's code with your secrets, so treat the **Ref** like any dependency. A tag or commit
+SHA means nothing changes without you updating it.
 
 You can also start it by hand from the repository's **Actions** tab (*Update README → Run workflow*).
 

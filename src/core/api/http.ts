@@ -35,6 +35,28 @@ export interface JsonResponse<T> {
 
 export const DEFAULT_TTL = 10 * 60 * 1000;
 
+const PRIVATE_V4 = [/^0\./, /^10\./, /^127\./, /^169\.254\./, /^172\.(1[6-9]|2\d|3[01])\./, /^192\.168\./, /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./];
+
+/**
+ * The CLI runs inside CI. A config must not point it at the runner itself (cloud metadata,
+ * localhost services) or a private network, and builds only fetch over https.
+ */
+export function assertPublicHttpsUrl(raw: string): void {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error('Invalid URL');
+  }
+  if (url.protocol !== 'https:') throw new Error('Only https:// URLs are fetched during builds');
+  // WHATWG URL parsing already normalises numeric IPv4 forms such as 2130706433 to 127.0.0.1.
+  const host = url.hostname.replace(/^\[|\]$/g, '').toLowerCase();
+  const privateName = host === 'localhost' || /\.(localhost|local|internal)$/.test(host);
+  const privateV4 = /^\d+\.\d+\.\d+\.\d+$/.test(host) && PRIVATE_V4.some((r) => r.test(host));
+  const privateV6 = host.includes(':') && (host === '::' || host === '::1' || /^f[cd]/.test(host) || /^fe[89ab]/.test(host) || host.startsWith('::ffff:'));
+  if (privateName || privateV4 || privateV6) throw new Error(`Refusing to fetch a private address: ${host}`);
+}
+
 export function withProxy(url: string, proxy?: string): string {
   if (!proxy) return url;
   return proxy.includes('{url}') ? proxy.replace('{url}', encodeURIComponent(url)) : `${proxy}${encodeURIComponent(url)}`;
