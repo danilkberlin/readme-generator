@@ -3,7 +3,8 @@ import { expect, type Page, test } from '@playwright/test';
 /**
  * Smoke tests in a real browser: every area loads from the production build without errors,
  * nothing overflows sideways, the top bar stays on one line, and the main flows work.
- * External requests are blocked so the run is hermetic.
+ * External requests are blocked so the run is hermetic. Paths are relative (`./#/…`) so the same
+ * tests work on a sub-path such as GitHub Pages (`E2E_BASE_URL=https://<user>.github.io/<repo>/`).
  */
 
 const errors = new WeakMap<Page, string[]>();
@@ -31,15 +32,15 @@ async function noSidewaysScroll(page: Page) {
 for (const width of [390, 1280, 1440]) {
   test(`start page, editor and docs fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/#/');
+    await page.goto('./#/');
     await expect(page.getByRole('heading', { level: 1, name: /Your GitHub profile/ })).toBeVisible();
     await noSidewaysScroll(page);
 
-    await page.goto('/#/editor');
+    await page.goto('./#/editor');
     await expect(page.getByRole('button', { name: 'Export' })).toBeVisible();
     await noSidewaysScroll(page);
 
-    await page.goto('/#/docs/publishing');
+    await page.goto('./#/docs/publishing');
     await expect(page.getByRole('heading', { level: 1, name: 'Publishing and nightly updates' })).toBeVisible();
     await noSidewaysScroll(page);
   });
@@ -48,7 +49,7 @@ for (const width of [390, 1280, 1440]) {
 test('the start page does not download the editor', async ({ page }) => {
   const scripts: string[] = [];
   page.on('request', (r) => r.resourceType() === 'script' && scripts.push(r.url()));
-  await page.goto('/#/');
+  await page.goto('./#/');
   await expect(page.getByRole('heading', { level: 1, name: /Your GitHub profile/ })).toBeVisible();
   expect(scripts.some((u) => /\/App-[\w-]+\.js$/.test(u))).toBe(false);
   expect(scripts.some((u) => /\/Landing-[\w-]+\.js$/.test(u))).toBe(true);
@@ -57,7 +58,7 @@ test('the start page does not download the editor', async ({ page }) => {
 for (const width of [1280, 1440]) {
   test(`editor top bar stays on one line at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/#/editor');
+    await page.goto('./#/editor');
     const bar = page.locator('.topbar');
     await expect(page.getByRole('button', { name: 'Export' })).toBeVisible();
     const tops = await bar.evaluate((el) =>
@@ -72,7 +73,7 @@ for (const width of [1280, 1440]) {
 
 test('add a divider and pick its style from rendered previews', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/#/editor');
+  await page.goto('./#/editor');
   await page.locator('.library-item', { hasText: 'Divider' }).click();
   await page.locator('.block-item', { hasText: 'Divider' }).click();
 
@@ -89,7 +90,7 @@ test('add a divider and pick its style from rendered previews', async ({ page })
 
 test('docs search jumps to a heading below the sticky navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/#/docs');
+  await page.goto('./#/docs');
   await page.getByRole('textbox', { name: 'Search the docs' }).fill('passphrase');
   await page.getByRole('link', { name: /How tokens are stored/ }).click();
   await expect(page).toHaveURL(/#\/docs\/live-data\/how-tokens-are-stored$/);
@@ -102,7 +103,7 @@ test('docs search jumps to a heading below the sticky navigation', async ({ page
 test('the content security policy blocks injected scripts', async ({ page }) => {
   const violations: string[] = [];
   page.on('console', (m) => /Content Security Policy/i.test(m.text()) && violations.push(m.text()));
-  await page.goto('/#/editor');
+  await page.goto('./#/editor');
   await expect(page.getByRole('button', { name: 'Export' })).toBeVisible();
   const executed = await page.evaluate(() => {
     const w = window as unknown as { __injected?: boolean };
