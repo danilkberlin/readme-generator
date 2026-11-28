@@ -2,6 +2,7 @@
   "name": "readme-generator",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Visual dev-editor for GitHub profile READMEs: blocks, live API data, themes and palettes.",
   "type": "module",
   "bin": {

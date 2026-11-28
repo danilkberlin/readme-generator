@@ -200,3 +200,8 @@ viewer’s theme.
 - Share templates with other users
 - More animated SVG blocks
 - Multi-language README support
+
+## License
+
+[MIT](./LICENSE). Third-party brand logos come from [simple-icons](https://simpleicons.org) and stay the
+trademarks of their owners.
