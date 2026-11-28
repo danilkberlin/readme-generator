@@ -1,7 +1,7 @@
 /** WakaTime, Last.fm and generic JSON APIs. */
 import type { NowPlaying, WakaTimeStats } from '../types';
 import { fingerprint } from './cache';
-import { type FetchContext, request, withProxy } from './http';
+import { assertPublicHttpsUrl, type FetchContext, request, withProxy } from './http';
 
 const base64 = (s: string) => (typeof btoa === 'function' ? btoa(s) : Buffer.from(s).toString('base64'));
 
@@ -46,6 +46,7 @@ export async function fetchLastFm(user: string, apiKey: string | undefined, ctx:
 
 export async function fetchCustomJson(url: string, ctx: FetchContext): Promise<unknown> {
   if (!/^https?:\/\//i.test(url)) throw new Error('URL must start with http(s)://');
+  if (ctx.env === 'node') assertPublicHttpsUrl(url);
   const res = await request<unknown>(withProxy(url, ctx.env === 'browser' ? ctx.corsProxy : undefined), ctx, { cacheKey: `custom:${url}` });
   return res.data;
 }

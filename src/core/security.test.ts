@@ -114,3 +114,30 @@ describe('links from untrusted data', () => {
     }
   });
 });
+
+describe('build-time fetches (CLI in CI)', () => {
+  it('refuses private networks, the runner itself and plain http', async () => {
+    const { assertPublicHttpsUrl } = await import('./api/http');
+    expect(() => assertPublicHttpsUrl('https://api.github.com/repos/a/b')).not.toThrow();
+    expect(() => assertPublicHttpsUrl('https://dev.to/feed/me')).not.toThrow();
+    for (const bad of [
+      'http://example.com/x',
+      'https://localhost/x',
+      'https://127.0.0.1/x',
+      'https://2130706433/x',
+      'https://169.254.169.254/latest/meta-data',
+      'https://10.0.0.5/',
+      'https://172.20.1.1/',
+      'https://192.168.1.1/',
+      'https://100.100.100.200/',
+      'https://[::1]/',
+      'https://[fd00::1]/',
+      'https://[::ffff:127.0.0.1]/',
+      'https://metadata.google.internal/',
+      'file:///etc/passwd',
+      'not a url',
+    ]) {
+      expect(() => assertPublicHttpsUrl(bad), bad).toThrow();
+    }
+  });
+});
