@@ -1719,3 +1719,25 @@ input[type='range']::-moz-range-thumb {
     padding-right: 7px;
   }
 }
+
+/* ---------------------------------------------------------------- route loader */
+
+.route-loader {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  animation: route-loader-in 0.3s ease-out 0.15s both;
+}
+
+@keyframes route-loader-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.route-loader-rays {
+  transform-origin: 28px 28px;
+  animation: logo-turn 2.4s linear infinite;
+}
