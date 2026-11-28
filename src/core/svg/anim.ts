@@ -76,11 +76,13 @@ export function odometer(o: {
   const x0 = o.anchor === 'middle' ? o.x - width / 2 : o.anchor === 'end' ? o.x - width : o.x;
   const offsets = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0));
   const css: string[] = [];
+  // Font on each <text>: a card-level `text{font-family}` rule would override an inherited group style.
+  const tstyle = `font:${o.weight ?? 700} ${fs}px ${o.font ?? FONT}`;
   const cols = chars
     .map((ch, i) => {
       const cx = x0 + offsets[i] + widths[i] / 2;
       if (!/\d/.test(ch)) {
-        return `<text x="${cx.toFixed(1)}" y="${o.y}" text-anchor="middle">${escapeXml(ch)}</text>`;
+        return `<text x="${cx.toFixed(1)}" y="${o.y}" text-anchor="middle" style="${tstyle}">${escapeXml(ch)}</text>`;
       }
       const d = Number(ch);
       const target = 10 + d;
@@ -89,7 +91,7 @@ export function odometer(o: {
       css.push(
         `@keyframes ${name}{from{transform:translateY(0)}to{transform:translateY(-${target * lh}px)}} .${name}{animation:${name} 1.8s cubic-bezier(.2,.8,.2,1) ${delay}ms both}`,
       );
-      const strip = Array.from({ length: 20 }, (_, k) => `<text x="${cx.toFixed(1)}" y="${o.y + k * lh}" text-anchor="middle">${k % 10}</text>`).join('');
+      const strip = Array.from({ length: 20 }, (_, k) => `<text x="${cx.toFixed(1)}" y="${o.y + k * lh}" text-anchor="middle" style="${tstyle}">${k % 10}</text>`).join('');
       return `<g class="${name}">${strip}</g>`;
     })
     .join('');
@@ -115,8 +117,11 @@ export function typewriter(o: {
   anchor?: 'start' | 'middle';
   charMs?: number;
   holdMs?: number;
+  /** `block` draws a terminal-style block caret instead of a thin bar. */
+  caret?: 'bar' | 'block';
 }): { svg: string; css: string } {
   const lines = o.lines.length ? o.lines : [' '];
+  const caretW = o.caret === 'block' ? o.fontSize * 0.55 : Math.max(2, o.fontSize * 0.09);
   const cw = o.fontSize * MONO_CHAR;
   const charMs = o.charMs ?? 70;
   const hold = o.holdMs ?? 1600;
@@ -143,7 +148,7 @@ export function typewriter(o: {
     start += slots[i];
     return `<g class="${name}g"><clipPath id="${name}c"><rect class="${name}r" x="${x0.toFixed(1)}" y="${o.y - o.fontSize}" height="${o.fontSize * 1.4}" width="${Math.max(1, w).toFixed(1)}"/></clipPath>
       <text x="${x0.toFixed(1)}" y="${o.y}" clip-path="url(#${name}c)" fill="${o.color}" style="font:500 ${o.fontSize}px ${MONO}" xml:space="preserve">${escapeXml(line)}</text>
-      <rect class="${name}k" x="${(x0 + 1).toFixed(1)}" y="${o.y - o.fontSize * 0.85}" width="${Math.max(2, o.fontSize * 0.09).toFixed(1)}" height="${o.fontSize * 1.05}" fill="${o.caretColor ?? o.color}"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect></g>`;
+      <rect class="${name}k" x="${(x0 + (o.caret === 'block' ? 3 : 1)).toFixed(1)}" y="${o.y - o.fontSize * 0.85}" width="${caretW.toFixed(1)}" height="${o.fontSize * 1.05}" fill="${o.caretColor ?? o.color}"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect></g>`;
   });
   return { svg: parts.join(''), css: css.join('\n') };
 }
@@ -169,6 +174,13 @@ export function flowingGradient(id: string, colors: string[], durS = 6): string 
 }
 
 /** Standalone SVG document wrapper. */
+/** A flowing gradient when animations are on, the same colours standing still otherwise. */
+export function paletteGradient(id: string, colors: string[], animated: boolean, durS = 6): string {
+  if (animated) return flowingGradient(id, colors, durS);
+  const stops = colors.map((c, i) => `<stop offset="${(i / Math.max(1, colors.length - 1)).toFixed(3)}" stop-color="${c}"/>`).join('');
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0">${stops}</linearGradient>`;
+}
+
 export function svgDoc(o: { width: number; height: number; label: string; css?: string; defs?: string; body: string }): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${o.width}" height="${o.height}" viewBox="0 0 ${o.width} ${o.height}" role="img" aria-label="${escapeXml(o.label)}">
   <title>${escapeXml(o.label)}</title>

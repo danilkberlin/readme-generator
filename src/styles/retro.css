@@ -1674,3 +1674,48 @@ input[type='range']::-moz-range-thumb {
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- top bar fit */
+
+/* The bar grows instead of overlapping the workspace if its items ever wrap. */
+.app {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.topbar {
+  min-height: 62px;
+  row-gap: 6px;
+}
+
+@media (max-width: 1440px) {
+  .topbar {
+    gap: 10px;
+  }
+
+  .username-prefix {
+    display: none;
+  }
+
+  .username input {
+    width: 118px;
+  }
+}
+
+/* Between tablet and wide desktop, labels collapse to icons but stay readable to screen readers. */
+@media (min-width: 761px) and (max-width: 1240px) {
+  .topbar .segmented button > span,
+  .template-trigger > span,
+  .live-pill > span,
+  .export-btn > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .live-pill {
+    padding-right: 7px;
+  }
+}

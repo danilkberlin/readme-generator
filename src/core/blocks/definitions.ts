@@ -24,7 +24,12 @@ export type Field =
   | (FieldBase & { kind: 'text'; placeholder?: string })
   | (FieldBase & { kind: 'textarea'; rows?: number; placeholder?: string; monospace?: boolean })
   | (FieldBase & { kind: 'number'; min?: number; max?: number; step?: number })
-  | (FieldBase & { kind: 'select'; options: FieldOption[] })
+  | (FieldBase & {
+      kind: 'select';
+      options: FieldOption[];
+      /** Pick with rendered previews of each option instead of a dropdown. */
+      visual?: boolean;
+    })
   | (FieldBase & { kind: 'toggle' })
   | (FieldBase & { kind: 'tech' })
   | (FieldBase & {
@@ -98,12 +103,13 @@ export const BLOCKS: BlockMeta[] = [
       showAvatar: false,
     }),
     fields: [
-      { kind: 'select', key: 'variant', label: 'Style', options: opt(['banner', 'Banner image'], ['text', 'Text heading'], ['typing', 'Typing animation']) },
+      { kind: 'select', key: 'variant', label: 'Style', options: opt(['banner', 'Banner image'], ['text', 'Text heading'], ['typing', 'Typing animation']), visual: true },
       { kind: 'text', key: 'greeting', label: 'Greeting' },
       { kind: 'text', key: 'name', label: 'Name', placeholder: 'Taken from your GitHub profile' },
       { kind: 'text', key: 'subtitle', label: 'Subtitle' },
-      { kind: 'select', key: 'bannerShape', label: 'Banner effect', options: opt(['aurora', 'Aurora (moving lights)'], ['particles', 'Starfield & meteors'], ['glitch', 'Glitch'], ['typewriter', 'Typewriter'], ['matrix', 'Matrix rain'], ['wave', 'Wave'], ['gradient', 'Gradient'], ['minimal', 'Minimal']), showIf: is('variant', 'banner') },
-      { kind: 'textarea', key: 'typingLines', label: 'Typing lines (one per line)', rows: 3, showIf: (p) => p.variant === 'typing' || p.bannerShape === 'typewriter' },
+      { kind: 'select', key: 'bannerShape', label: 'Banner effect', options: opt(['deck', 'Command deck (avatar orbit)'], ['aurora', 'Aurora (moving lights)'], ['particles', 'Starfield & meteors'], ['glitch', 'Glitch'], ['typewriter', 'Typewriter'], ['matrix', 'Matrix rain'], ['wave', 'Wave'], ['gradient', 'Gradient'], ['minimal', 'Minimal'], ['sunset', 'Retro sunset'], ['horizon', 'Neon horizon'], ['blueprint', 'Blueprint'], ['circuit', 'Circuit board'], ['waves', 'Ocean waves'], ['constellation', 'Constellation']), showIf: is('variant', 'banner'), visual: true },
+      { kind: 'textarea', key: 'typingLines', label: 'Typing lines (one per line)', rows: 3, showIf: (p) => p.variant === 'typing' || p.bannerShape === 'typewriter' || p.bannerShape === 'deck' },
+      { kind: 'text', key: 'timeZone', label: 'Time zone', placeholder: 'Europe/Berlin', help: 'Used for the greeting, date and clock (IANA name, defaults to UTC).', showIf: (p) => p.bannerShape === 'deck' },
       { kind: 'toggle', key: 'showAvatar', label: 'Show GitHub avatar' },
     ],
   },
@@ -165,6 +171,7 @@ export const BLOCKS: BlockMeta[] = [
         help: 'Lines starting with "$ " are typed as commands. Placeholders: {name} {login} {bio} {location} {stars} {repos} {followers} {commits} {prs} {issues} {contributions} {topLanguage} {languages} {years} {date}',
       },
       { kind: 'toggle', key: 'loop', label: 'Replay forever' },
+      { kind: 'toggle', key: 'statusBar', label: 'tmux-style status bar' },
     ],
   },
   {
@@ -214,7 +221,7 @@ export const BLOCKS: BlockMeta[] = [
     fields: [
       titleField,
       { kind: 'tech', key: 'items', label: 'Technologies' },
-      { kind: 'select', key: 'display', label: 'Display', options: opt(['marquee', 'Scrolling marquee'], ['grid', 'Floating icon grid'], ['badges', 'Badges (shields.io)'], ['icons', 'Icons (skillicons.dev)']) },
+      { kind: 'select', key: 'display', label: 'Display', options: opt(['marquee', 'Scrolling marquee'], ['grid', 'Floating icon grid'], ['badges', 'Badges (shields.io)'], ['icons', 'Icons (skillicons.dev)']), visual: true },
       { kind: 'select', key: 'colorMode', label: 'Badge colors', options: opt(['brand', 'Brand colors'], ['palette', 'Palette primary']), showIf: is('display', 'badges') },
       { kind: 'number', key: 'perLine', label: 'Icons per line', min: 3, max: 15, showIf: is('display', 'icons') },
     ],
@@ -254,7 +261,7 @@ export const BLOCKS: BlockMeta[] = [
       { kind: 'text', key: 'cardTitle', label: 'Card title', placeholder: 'Most used languages' },
       { kind: 'number', key: 'count', label: 'Languages to show', min: 2, max: 12 },
       { kind: 'select', key: 'colors', label: 'Bar colors', options: opt(['language', 'Language colors'], ['palette', 'Palette gradient']), showIf: (_, ctx) => ctx.cardMode === 'svg' },
-      { kind: 'select', key: 'layout', label: 'Layout', options: opt(['orbit', 'Orbiting planets'], ['donut', 'Animated donut'], ['compact', 'Compact (stacked bar)'], ['bars', 'Bars']) },
+      { kind: 'select', key: 'layout', label: 'Layout', options: opt(['deck', 'Deck donut + bars'], ['orbit', 'Orbiting planets'], ['donut', 'Animated donut'], ['compact', 'Compact (stacked bar)'], ['bars', 'Bars']), visual: true },
       { kind: 'text', key: 'exclude', label: 'Exclude languages', placeholder: 'HTML, CSS' },
     ],
   },
@@ -284,7 +291,7 @@ export const BLOCKS: BlockMeta[] = [
           { kind: 'text', key: 'description', label: 'Description override' },
         ],
       },
-      { kind: 'select', key: 'display', label: 'Display', options: opt(['carousel', 'Animated carousel'], ['cards', 'Cards'], ['table', 'Table'], ['list', 'List']) },
+      { kind: 'select', key: 'display', label: 'Display', options: opt(['carousel', 'Animated carousel'], ['cards', 'Cards'], ['table', 'Table'], ['list', 'List']), visual: true },
     ],
   },
   {
@@ -321,6 +328,48 @@ export const BLOCKS: BlockMeta[] = [
     size: 'lg',
     defaults: () => ({ title: '' }),
     fields: [titleField],
+  },
+  {
+    type: 'statsBoard',
+    label: 'Stats board',
+    icon: 'barChart',
+    description: 'Rolling counters and a year-progress ring',
+    category: 'GitHub',
+    card: true,
+    sizable: true,
+    size: 'lg',
+    defaults: () => ({ title: '' }),
+    fields: [titleField],
+  },
+  {
+    type: 'heartbeat',
+    label: 'Heartbeat',
+    icon: 'activity',
+    description: 'Last 90 days as a pulsing ECG line',
+    category: 'GitHub',
+    card: true,
+    sizable: true,
+    size: 'lg',
+    defaults: () => ({ title: '' }),
+    fields: [titleField],
+  },
+  {
+    type: 'localTime',
+    label: 'Local time',
+    icon: 'clock',
+    description: 'Clock, time zone and working hours',
+    category: 'Intro',
+    card: true,
+    sizable: true,
+    size: 'lg',
+    defaults: () => ({ title: '', timeZone: 'UTC', place: '', workStart: 9, workEnd: 18 }),
+    fields: [
+      titleField,
+      { kind: 'text', key: 'timeZone', label: 'Time zone', placeholder: 'Europe/Berlin', help: 'IANA time zone name. The image shows the time of the nightly build.' },
+      { kind: 'text', key: 'place', label: 'Place label', placeholder: 'Berlin, DE' },
+      { kind: 'number', key: 'workStart', label: 'Work starts (hour)', min: 0, max: 23 },
+      { kind: 'number', key: 'workEnd', label: 'Work ends (hour)', min: 1, max: 24 },
+    ],
   },
   {
     type: 'trophies',
@@ -375,7 +424,7 @@ export const BLOCKS: BlockMeta[] = [
     }),
     fields: [
       titleField,
-      { kind: 'select', key: 'display', label: 'Display', options: opt(['badges', 'Badges'], ['icons', 'Icons'], ['links', 'Text links']) },
+      { kind: 'select', key: 'display', label: 'Display', options: opt(['pills', 'Deck pills (logo + handle)'], ['badges', 'Badges'], ['icons', 'Icons'], ['links', 'Text links']), visual: true },
       {
         kind: 'list',
         key: 'links',
@@ -418,7 +467,7 @@ export const BLOCKS: BlockMeta[] = [
     fields: [
       titleField,
       { kind: 'text', key: 'cardTitle', label: 'Card title', placeholder: 'Generated from your stats', showIf: (props) => ['heatmap', 'wave', 'snake', 'city'].includes(String(props.display)) },
-      { kind: 'select', key: 'display', label: 'Display', options: opt(['wave', 'Animated wave'], ['snake', 'Snake eating contributions'], ['snake-gif', 'Snake (GIF animation)'], ['city', '3D isometric city'], ['heatmap', 'Classic heatmap'], ['activity', 'Activity line (service)'], ['streak', 'Streak stats (service)']) },
+      { kind: 'select', key: 'display', label: 'Display', options: opt(['deck', 'Deck heatmap (best day + scanning beam)'], ['wave', 'Animated wave'], ['snake', 'Snake eating contributions'], ['snake-gif', 'Snake (GIF animation)'], ['city', '3D isometric city'], ['heatmap', 'Classic heatmap'], ['activity', 'Activity line (service)'], ['streak', 'Streak stats (service)']), visual: true },
     ],
   },
   {
@@ -431,7 +480,7 @@ export const BLOCKS: BlockMeta[] = [
     card: true,
     defaults: () => ({ text: 'Talk is cheap. Show me the code.', author: 'Linus Torvalds', variant: 'card' }),
     fields: [
-      { kind: 'select', key: 'variant', label: 'Style', options: opt(['daily', 'Quote of the day (changes nightly)'], ['card', 'Card image'], ['blockquote', 'Blockquote'], ['random', 'Random dev quote (service)']) },
+      { kind: 'select', key: 'variant', label: 'Style', options: opt(['daily', 'Quote of the day (changes nightly)'], ['card', 'Card image'], ['blockquote', 'Blockquote'], ['random', 'Random dev quote (service)']), visual: true },
       { kind: 'textarea', key: 'text', label: 'Quote', rows: 3, showIf: is('variant', 'card', 'blockquote') },
       { kind: 'text', key: 'author', label: 'Author', showIf: is('variant', 'card', 'blockquote') },
     ],
@@ -517,8 +566,9 @@ export const BLOCKS: BlockMeta[] = [
     description: 'Animated wave with “last updated” stamp',
     category: 'Misc',
     card: true,
-    defaults: () => ({ text: 'Thanks for visiting ✨', showUpdated: true }),
+    defaults: () => ({ text: 'Thanks for visiting ✨', showUpdated: true, variant: 'wave' }),
     fields: [
+      { kind: 'select', key: 'variant', label: 'Style', options: opt(['wave', 'Gradient wave'], ['barcode', 'Deck barcode']), visual: true },
       { kind: 'text', key: 'text', label: 'Text' },
       { kind: 'toggle', key: 'showUpdated', label: 'Show “updated” date (nightly refresh)' },
     ],
@@ -536,11 +586,11 @@ export const BLOCKS: BlockMeta[] = [
     type: 'divider',
     label: 'Divider',
     icon: 'minus',
-    description: 'Line, spacer or wave',
+    description: 'Line, spacer or an animated separator',
     category: 'Misc',
     card: true,
     defaults: () => ({ variant: 'line' }),
-    fields: [{ kind: 'select', key: 'variant', label: 'Style', options: opt(['line', 'Horizontal rule'], ['space', 'Empty space'], ['wave', 'Gradient line image']) }],
+    fields: [{ kind: 'select', key: 'variant', label: 'Style', visual: true, options: opt(['line', 'Horizontal rule'], ['space', 'Empty space'], ['wave', 'Gradient line'], ['zigzag', 'Flowing zig-zag'], ['pulse', 'Heartbeat pulse'], ['dots', 'Dot wave'], ['stripes', 'Retro stripes'], ['sparkles', 'Sparkles'], ['circuit', 'Circuit trace']) }],
   },
 ];
 

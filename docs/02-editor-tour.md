@@ -1,7 +1,8 @@
 # Editor tour
 
 The editor has three areas: the **top bar**, the **left panel** with the Blocks, Style and Data tabs, and the
-**preview stage**. When a block is selected, its **settings panel** opens on the right.
+**preview stage**. When a block is selected, its **settings panel** opens on the right. Settings that change a block's
+look are picked from rendered previews; see [Choose a look visually](./03-blocks.md#choose-a-look-visually).
 
 ## Top bar
 
