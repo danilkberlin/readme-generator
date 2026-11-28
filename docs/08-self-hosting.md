@@ -27,6 +27,10 @@ is never published.
 Hosting your own copy changes nothing about privacy: tokens stay in each visitor's browser and go straight to the
 APIs they belong to.
 
+The build ships a Content-Security-Policy meta tag (scripts only from your origin) and a `no-referrer` policy. Hosts
+that let you set HTTP headers can add `Content-Security-Policy: frame-ancestors 'none'` to forbid framing; a meta tag
+cannot do that. See [SECURITY.md](../SECURITY.md) for the full security model.
+
 ## Use your fork in the GitHub Action
 
 The workflow in your profile repository checks out the generator on every run. By default that is

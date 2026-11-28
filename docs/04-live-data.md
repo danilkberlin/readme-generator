@@ -39,7 +39,7 @@ README, the config file or the commit. Choose how long the editor remembers them
 | --- | --- | --- |
 | **Memory** (default) | RAM only | Forgotten on reload. The safest choice |
 | **Session** | `sessionStorage` | Kept until the tab is closed |
-| **Encrypted** | `localStorage`, AES-GCM with a key derived from your passphrase (PBKDF2, 250,000 iterations) | Until you remove it. You enter the passphrase to unlock it on your next visit |
+| **Encrypted** | `localStorage`, AES-GCM-256 with a key derived from your passphrase (PBKDF2-SHA256, 600,000 iterations; at least 10 characters) | Until you remove it. You enter the passphrase to unlock it on your next visit |
 
 Removing the tokens in the Data tab wipes them from every store.
 
@@ -59,6 +59,10 @@ Removing the tokens in the Data tab wipes them from every store.
 The Custom API block fetches its JSON from your browser while you edit, and from the GitHub Action when it rebuilds.
 The editor preview only works with endpoints that allow cross-origin requests (CORS). Most public APIs do. If yours
 does not, use **Live badge** mode, which lets shields.io fetch the value instead.
+
+During the nightly build the CLI fetches only `https` URLs. It refuses `localhost`, private networks and link-local
+addresses such as cloud metadata endpoints, so a config cannot point the Action at the runner itself. The same rule
+applies to RSS feeds.
 
 ## Private contributions
 

@@ -66,7 +66,7 @@ to your `<username>/<username>` repository — with a GitHub Action that keeps i
   (URL + `{{path.to.field}}` template, or a live shields.io dynamic badge)
 - Responses are cached (10 min) and the remaining rate limit is shown
 - Tokens are kept in memory by default; optionally in the tab session or **encrypted on the device**
-  (AES-GCM, key derived from your passphrase with PBKDF2). They are only sent to the API they belong to and are
+  (AES-GCM-256, key derived from your passphrase with PBKDF2-SHA256, 600k iterations). They are only sent to the API they belong to and are
   never written into the README or the config file
 
 **Style & color palette**
@@ -217,6 +217,10 @@ viewer’s theme.
 - Share templates with other users
 - More animated SVG blocks
 - Multi-language README support
+
+## Security
+
+See [SECURITY.md](./SECURITY.md) for the security model and how to report a vulnerability privately.
 
 ## License
 

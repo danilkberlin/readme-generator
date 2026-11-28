@@ -36,7 +36,8 @@ GITHUB_TOKEN=ghp_xxx node dist-cli/readme-gen.mjs build --config .readme/config.
 A run:
 
 1. Reads and validates the config.
-2. Fetches live data, using the public API when no token is set, and prints any API warnings.
+2. Fetches live data, using the public API when no token is set, and prints any API warnings. Custom API and feed URLs
+   must be `https` and may not point at `localhost`, private networks or link-local addresses.
 3. Writes `README.md` and every generated card into the assets folder.
 4. Deletes `.svg` and `.gif` files in the assets folder that the README no longer references.
 
