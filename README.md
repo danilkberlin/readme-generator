@@ -3,6 +3,8 @@
 [![CI](https://github.com/danilkberlin/readme-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/danilkberlin/readme-generator/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-f0641e.svg)](./LICENSE)
 
+**Live editor: [danilkberlin.github.io/readme-generator](https://danilkberlin.github.io/readme-generator/)**
+
 A visual dev-editor for GitHub **profile READMEs**. Pick blocks, connect open APIs, style everything with one
 palette (even one pulled from your GitHub avatar), preview it exactly like GitHub renders it, and publish straight
 to your `<username>/<username>` repository — with a GitHub Action that keeps it fresh.
@@ -132,7 +134,7 @@ npm run dev        # http://localhost:5173
 | `npm run dev` | Start the editor with hot reload |
 | `npm run build` | Type-check and build the static app into `dist/` |
 | `npm test` | Run the unit and interface tests (Vitest, Testing Library in jsdom) |
-| `npm run test:e2e` | Build, serve and run the Playwright smoke tests in a real browser |
+| `npm run test:e2e` | Build, serve and run the Playwright smoke tests in a real browser. Set `E2E_BASE_URL` to test a deployed site instead |
 | `npm run typecheck` | Type-check everything, including the end-to-end tests |
 | `npm run build:cli` | Bundle the Node CLI into `dist-cli/readme-gen.mjs` |
 
@@ -147,7 +149,8 @@ The app is fully static (no backend), so `dist/` can be hosted on GitHub Pages, 
   - the unit and interface tests;
   - both builds and a CLI smoke run;
   - the Playwright suite (its report is uploaded when it fails).
-- **Pages** (`.github/workflows/pages.yml`) tests, builds and publishes the editor from `main`. Turn it on once under
+- **Pages** (`.github/workflows/pages.yml`) tests, builds and publishes the editor from `main`. It then waits until the
+  new build is served and runs the Playwright suite against the live site. Turn it on once under
   **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 ## Trying it with your own data

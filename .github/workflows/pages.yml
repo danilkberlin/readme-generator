@@ -19,6 +19,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      entry: ${{ steps.entry.outputs.file }}
     steps:
       - uses: actions/checkout@v4
 
@@ -34,6 +36,10 @@ jobs:
 
       - run: npm run build
 
+      # The hashed entry script tells the smoke test when the new build is live.
+      - id: entry
+        run: echo "file=$(grep -o 'assets/index-[A-Za-z0-9_-]*\.js' dist/index.html | head -1)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -44,6 +50,53 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  smoke:
+    name: Smoke-test the deployed site
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - run: npx playwright install --with-deps chromium
+
+      - name: Wait for the new build to be served
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+          ENTRY: ${{ needs.build.outputs.entry }}
+        run: |
+          for i in $(seq 1 36); do
+            if curl -fsSL "$PAGE_URL" | grep -q "$ENTRY"; then echo "Live: $ENTRY"; exit 0; fi
+            sleep 5
+          done
+          echo "The deployed site still serves an older build" >&2
+          exit 1
+
+      - name: Run Playwright against the deployed site
+        run: npm run test:e2e
+        env:
+          E2E_BASE_URL: ${{ needs.deploy.outputs.page_url }}
+
+      - name: Upload the report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-live
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
