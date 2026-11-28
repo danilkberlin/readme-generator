@@ -1,5 +1,5 @@
 /** One image that cycles through featured repositories. */
-import { mix } from '../color';
+import { mix, safeColor } from '../color';
 import type { RepoInfo } from '../types';
 import { MONO, svgDoc } from './anim';
 import { type CardStyle, escapeXml, fmt, icon, truncate, wrap } from './common';
@@ -40,7 +40,7 @@ export function carouselSvg(slides: { repo: RepoInfo; description: string }[], s
     <text x="${W - 36}" y="44" text-anchor="end" fill="${muted}" style="font:700 14px ${MONO}">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</text>
     ${lines.map((l, k) => `<text x="36" y="${80 + k * 22}" fill="${palette.text}" style="font-size:15px">${escapeXml(l)}</text>`).join('')}
     ${chips}
-    ${repo.language ? `<circle cx="42" cy="${fy - 5}" r="6" fill="${repo.languageColor}"/><text x="54" y="${fy}" fill="${muted}" style="font-size:13px">${escapeXml(repo.language)}</text>` : ''}
+    ${repo.language ? `<circle cx="42" cy="${fy - 5}" r="6" fill="${safeColor(repo.languageColor, '#8b949e')}"/><text x="54" y="${fy}" fill="${muted}" style="font-size:13px">${escapeXml(repo.language)}</text>` : ''}
     ${icon('star', 180, fy - 13, palette.accent)}<text x="200" y="${fy}" fill="${palette.text}" style="font-size:13px;font-weight:700">${fmt(repo.stars)}</text>
     ${icon('fork', 260, fy - 13, palette.accent)}<text x="280" y="${fy}" fill="${palette.text}" style="font-size:13px;font-weight:700">${fmt(repo.forks)}</text>
   </g>`;
