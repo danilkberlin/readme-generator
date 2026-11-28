@@ -26,6 +26,7 @@ import { donutSvg, orbitSvg } from '../svg/languages';
 import { radarSvg } from '../svg/radar';
 import { currentSeason, footerSvg, heroSvg, type HeroShape, seasonalOverlay } from '../svg/hero';
 import { isPackHeroShape, packHeroSvg } from '../svg/heroPack';
+import { isPackDivider, packDividerSvg } from '../svg/dividerPack';
 import { quoteOfTheDay } from '../quotes';
 import { deckHeroSvg } from '../svg/deckHero';
 import { pillSvg, statsBoardSvg, type BoardTile } from '../svg/deckStats';
@@ -602,6 +603,7 @@ const divider: Renderer = (block, ctx) => {
   const variant = str(block.props.variant, 'line');
   if (variant === 'space') return '<br />';
   if (variant === 'wave') return svgAsset(ctx, { name: assetName(block, 'divider'), alt: '', width: '100%', render: (style) => dividerSvg(style) });
+  if (isPackDivider(variant)) return svgAsset(ctx, { name: assetName(block, `divider-${variant}`), alt: '', width: '100%', render: (style) => packDividerSvg(variant, style) });
   return '---';
 };
 

@@ -581,11 +581,11 @@ export const BLOCKS: BlockMeta[] = [
     type: 'divider',
     label: 'Divider',
     icon: 'minus',
-    description: 'Line, spacer or wave',
+    description: 'Line, spacer or an animated separator',
     category: 'Misc',
     card: true,
     defaults: () => ({ variant: 'line' }),
-    fields: [{ kind: 'select', key: 'variant', label: 'Style', options: opt(['line', 'Horizontal rule'], ['space', 'Empty space'], ['wave', 'Gradient line image']) }],
+    fields: [{ kind: 'select', key: 'variant', label: 'Style', options: opt(['line', 'Horizontal rule'], ['space', 'Empty space'], ['wave', 'Gradient line'], ['zigzag', 'Flowing zig-zag'], ['pulse', 'Heartbeat pulse'], ['dots', 'Dot wave'], ['stripes', 'Retro stripes'], ['sparkles', 'Sparkles'], ['circuit', 'Circuit trace']) }],
   },
 ];
 
