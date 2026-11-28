@@ -26,9 +26,9 @@ describe('repo files', () => {
     expect(files.map((f) => f.path)).toEqual(['README.md']);
   });
 
-  it('zips all files', () => {
+  it('zips all files', async () => {
     const files = buildRepoFiles(doc, result);
-    const unzipped = unzipSync(zipFiles(files));
+    const unzipped = unzipSync(await zipFiles(files));
     expect(Object.keys(unzipped).sort()).toEqual(files.map((f) => f.path).sort());
     expect(strFromU8(unzipped['README.md'])).toBe(result.markdown);
   });

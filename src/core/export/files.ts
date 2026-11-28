@@ -1,5 +1,4 @@
 /** Everything that ends up in the profile repository. */
-import { zipSync, strToU8 } from 'fflate';
 import { CONFIG_PATH, serializeConfig } from '../config';
 import type { GenerateResult } from '../render/generate';
 import type { ReadmeDoc } from '../types';
@@ -27,6 +26,8 @@ export function buildRepoFiles(doc: ReadmeDoc, result: GenerateResult, opts: Bui
 }
 
 /** A .zip with the README, its SVG assets, config and workflow — ready to drop into the repo. */
-export function zipFiles(files: RepoFile[]): Uint8Array {
+/** Zips the files; the zip library is loaded only when someone actually downloads a bundle. */
+export async function zipFiles(files: RepoFile[]): Promise<Uint8Array> {
+  const { zipSync, strToU8 } = await import('fflate');
   return zipSync(Object.fromEntries(files.map((f) => [f.path, typeof f.content === 'string' ? strToU8(f.content) : f.content])), { level: 6 });
 }

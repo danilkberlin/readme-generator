@@ -103,7 +103,7 @@ function DownloadTab() {
         <button type="button" className="btn" onClick={() => downloadFile('README.md', result.markdown, 'text/markdown')}>
           <Icon name="download" size={16} /> README.md
         </button>
-        <button type="button" className="btn" onClick={() => downloadFile(`${doc.username || 'profile'}-readme.zip`, zipFiles(files()), 'application/zip')}>
+        <button type="button" className="btn" onClick={async () => downloadFile(`${doc.username || 'profile'}-readme.zip`, await zipFiles(files()), 'application/zip')}>
           <Icon name="layers" size={16} /> Bundle (.zip)
         </button>
       </div>

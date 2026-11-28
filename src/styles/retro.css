@@ -1719,3 +1719,45 @@ input[type='range']::-moz-range-thumb {
     padding-right: 7px;
   }
 }
+
+/* ---------------------------------------------------------------- route loader */
+
+.route-loader {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  animation: route-loader-in 0.3s ease-out 0.15s both;
+}
+
+@keyframes route-loader-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.route-loader-rays {
+  transform-origin: 28px 28px;
+  animation: logo-turn 2.4s linear infinite;
+}
+
+/* ---------------------------------------------------------------- tooltips: exist only while shown */
+
+/* An invisible pseudo-element still counts as overflow, so tooltips near the right edge used to
+   widen the page on phones. They are now created on hover or focus and fade in. */
+[data-tip]::after {
+  content: none;
+}
+
+[data-tip]:hover::after,
+[data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  animation: tip-in 0.2s var(--ease-out) 0.3s both;
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+  }
+}

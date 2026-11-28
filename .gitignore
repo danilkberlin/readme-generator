@@ -9,3 +9,5 @@ coverage
 !.env.example
 .vite
 *.tsbuildinfo
+playwright-report
+test-results
