@@ -12,7 +12,12 @@ import { KEYS, storage } from './storage';
 export type VaultMode = 'memory' | 'session' | 'encrypted';
 
 const SESSION_KEY = 'rg:tokens';
-const ITERATIONS = 250_000;
+/** PBKDF2-HMAC-SHA256 work factor for new vaults (OWASP recommendation). */
+const ITERATIONS = 600_000;
+/** Vaults saved before version 2 used fewer iterations and still unlock. */
+const LEGACY_ITERATIONS = 250_000;
+/** Minimum length for a new passphrase: short ones fall to offline guessing in minutes. */
+export const MIN_PASSPHRASE = 10;
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -22,10 +27,10 @@ const fromB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const clean = (tokens: Tokens): Tokens =>
   Object.fromEntries(Object.entries(tokens).filter(([, v]) => typeof v === 'string' && v.trim())) as Tokens;
 
-async function deriveKey(passphrase: string, salt: Uint8Array): Promise<CryptoKey> {
+async function deriveKey(passphrase: string, salt: Uint8Array, iterations = ITERATIONS): Promise<CryptoKey> {
   const material = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt: salt as BufferSource, iterations: ITERATIONS, hash: 'SHA-256' },
+    { name: 'PBKDF2', salt: salt as BufferSource, iterations, hash: 'SHA-256' },
     material,
     { name: 'AES-GCM', length: 256 },
     false,
@@ -38,12 +43,13 @@ export async function encryptTokens(tokens: Tokens, passphrase: string): Promise
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveKey(passphrase, salt);
   const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(clean(tokens))));
-  return JSON.stringify({ v: 1, salt: toB64(salt), iv: toB64(iv), data: toB64(cipher) });
+  return JSON.stringify({ v: 2, it: ITERATIONS, salt: toB64(salt), iv: toB64(iv), data: toB64(cipher) });
 }
 
 export async function decryptTokens(payload: string, passphrase: string): Promise<Tokens> {
-  const { salt, iv, data } = JSON.parse(payload) as { salt: string; iv: string; data: string };
-  const key = await deriveKey(passphrase, fromB64(salt));
+  const { v, it, salt, iv, data } = JSON.parse(payload) as { v?: number; it?: number; salt: string; iv: string; data: string };
+  const iterations = v === 1 || !it ? LEGACY_ITERATIONS : Math.min(5_000_000, Math.max(LEGACY_ITERATIONS, it));
+  const key = await deriveKey(passphrase, fromB64(salt), iterations);
   try {
     const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(iv) as BufferSource }, key, fromB64(data) as BufferSource);
     return JSON.parse(dec.decode(plain)) as Tokens;
@@ -84,7 +90,7 @@ export async function persistTokens(tokens: Tokens, mode: VaultMode, passphrase?
       /* ignore */
     }
   } else if (mode === 'encrypted') {
-    if (!passphrase) throw new Error('A passphrase is required');
+    if (!passphrase || passphrase.length < MIN_PASSPHRASE) throw new Error(`Use a passphrase of at least ${MIN_PASSPHRASE} characters`);
     storage.set(KEYS.vault, await encryptTokens(tokens, passphrase));
   }
 }
