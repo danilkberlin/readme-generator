@@ -15,37 +15,14 @@ with no rewrite rules.
 
 ### GitHub Pages
 
-Add `.github/workflows/pages.yml` to your fork:
+The repository already includes `.github/workflows/pages.yml`. On every push to `main` it runs the tests, builds the
+app and publishes `dist/`. In your fork:
 
-```yaml
-name: Deploy editor
-on:
-  push:
-    branches: [main]
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci && npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-      - id: deployment
-        uses: actions/deploy-pages@v4
-```
+1. Open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
+2. Push to `main`, or run the *Deploy to GitHub Pages* workflow by hand from the **Actions** tab.
 
-Then choose **Settings → Pages → Source: GitHub Actions** in the repository.
+The site appears at `https://<you>.github.io/readme-generator/`. A test failure stops the deployment, so a broken build
+is never published.
 
 Hosting your own copy changes nothing about privacy: tokens stay in each visitor's browser and go straight to the
 APIs they belong to.
@@ -75,8 +52,19 @@ serverless function. See [CLI and config file](./07-cli-and-config.md).
 | --- | --- |
 | `npm run dev` | Start the editor with hot reload |
 | `npm run build` | Type-check and build the static app into `dist/` |
-| `npm test` | Run the unit tests (Vitest) |
+| `npm test` | Run the unit and interface tests (Vitest, Testing Library in jsdom) |
+| `npm run test:e2e` | Build, serve and run the Playwright smoke tests in a real browser |
+| `npm run typecheck` | Type-check everything, including the end-to-end tests |
 | `npm run build:cli` | Bundle the Node CLI into `dist-cli/readme-gen.mjs` |
 
 The code is split into framework-free logic in `src/core` (shared by the editor and the CLI), stores in `src/state` and
 React components in `src/ui`. The [project README](../README.md#architecture) has the full map.
+
+Every push and pull request runs `.github/workflows/ci.yml`:
+- the typecheck;
+- the unit and interface tests;
+- both builds and a CLI smoke run;
+- the Playwright suite.
+
+The Playwright suite checks that every page loads without console errors and that nothing scrolls sideways on phones
+or desktops. It also covers the top bar layout, the visual picker and docs anchors.
