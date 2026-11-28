@@ -22,7 +22,8 @@ app and publishes `dist/`. In your fork:
 2. Push to `main`, or run the *Deploy to GitHub Pages* workflow by hand from the **Actions** tab.
 
 The site appears at `https://<you>.github.io/readme-generator/`. A test failure stops the deployment, so a broken build
-is never published.
+is never published. After each deployment the workflow waits until the new build is served and runs the Playwright
+smoke tests against the live URL.
 
 Hosting your own copy changes nothing about privacy: tokens stay in each visitor's browser and go straight to the
 APIs they belong to.
@@ -57,7 +58,7 @@ serverless function. See [CLI and config file](./07-cli-and-config.md).
 | `npm run dev` | Start the editor with hot reload |
 | `npm run build` | Type-check and build the static app into `dist/` |
 | `npm test` | Run the unit and interface tests (Vitest, Testing Library in jsdom) |
-| `npm run test:e2e` | Build, serve and run the Playwright smoke tests in a real browser |
+| `npm run test:e2e` | Build, serve and run the Playwright smoke tests in a real browser. Set `E2E_BASE_URL` to test a deployed site instead |
 | `npm run typecheck` | Type-check everything, including the end-to-end tests |
 | `npm run build:cli` | Bundle the Node CLI into `dist-cli/readme-gen.mjs` |
 

@@ -16,7 +16,7 @@ city and the snake, is therefore **generated as an SVG or GIF image** and commit
 
 ## Open the editor
 
-Use a hosted copy of the app, or run it locally:
+Open the hosted editor at [danilkberlin.github.io/readme-generator](https://danilkberlin.github.io/readme-generator/), or run it locally:
 
 ```bash
 git clone https://github.com/danilkberlin/readme-generator.git
