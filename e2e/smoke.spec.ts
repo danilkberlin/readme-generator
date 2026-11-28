@@ -98,3 +98,21 @@ test('docs search jumps to a heading below the sticky navigation', async ({ page
   const nav = (await page.locator('.land-nav').boundingBox())!;
   await expect.poll(async () => (await heading.boundingBox())!.y).toBeGreaterThanOrEqual(nav.y + nav.height);
 });
+
+test('the content security policy blocks injected scripts', async ({ page }) => {
+  const violations: string[] = [];
+  page.on('console', (m) => /Content Security Policy/i.test(m.text()) && violations.push(m.text()));
+  await page.goto('/#/editor');
+  await expect(page.getByRole('button', { name: 'Export' })).toBeVisible();
+  const executed = await page.evaluate(() => {
+    const w = window as unknown as { __injected?: boolean };
+    const s = document.createElement('script');
+    s.textContent = 'window.__injected = true';
+    document.head.append(s);
+    return w.__injected === true;
+  });
+  expect(executed).toBe(false);
+  // The app itself ran without tripping the policy; only the injected script did.
+  expect(violations.length).toBe(1);
+  errors.get(page)!.length = 0;
+});
