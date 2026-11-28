@@ -1,8 +1,9 @@
 import type { Field, FieldContext } from '../../core/blocks/definitions';
-import type { BlockProps } from '../../core/types';
+import type { Block, BlockProps } from '../../core/types';
 import { Icon } from '../icons/Icon';
 import { FieldLabel } from '../common/FieldLabel';
 import { TechPicker } from './TechPicker';
+import { VisualPicker } from './VisualPicker';
 
 interface Props {
   field: Field;
@@ -10,9 +11,11 @@ interface Props {
   ctx: FieldContext;
   onChange: (key: string, value: unknown, coalesce?: boolean) => void;
   idPrefix: string;
+  /** The block being edited; enables rendered previews for visual select fields. */
+  block?: Block;
 }
 
-export function FieldControl({ field, props, ctx, onChange, idPrefix }: Props) {
+export function FieldControl({ field, props, ctx, onChange, idPrefix, block }: Props) {
   if (field.showIf && !field.showIf(props, ctx)) return null;
   const id = `${idPrefix}-${field.key}`;
   const value = props[field.key];
@@ -62,6 +65,13 @@ export function FieldControl({ field, props, ctx, onChange, idPrefix }: Props) {
         </div>
       );
     case 'select':
+      if (field.visual && block)
+        return (
+          <div className="field">
+            <FieldLabel id={`${id}-label`} label={field.label} help={field.help} />
+            <VisualPicker id={id} label={field.label} fieldKey={field.key} options={field.options} block={block} value={typeof value === 'string' ? value : ''} onChange={(v) => onChange(field.key, v)} />
+          </div>
+        );
       return (
         <div className="field">
           <FieldLabel htmlFor={id} label={field.label} help={field.help} />

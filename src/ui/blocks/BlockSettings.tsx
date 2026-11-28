@@ -75,6 +75,7 @@ export function BlockSettings() {
             props={block.props}
             ctx={{ cardMode: doc.style.cardMode }}
             idPrefix={block.id}
+            block={block}
             onChange={(key, value, coalesce) => updateProps(block.id, { [key]: value }, coalesce ? `${block.id}:${key}` : undefined)}
           />
         ))}
